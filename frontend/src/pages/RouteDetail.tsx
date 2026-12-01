@@ -1,6 +1,6 @@
 // React
 import { Link, useNavigate, useParams } from 'react-router'
-import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent, type RefObject } from 'react'
 
 // API
 import { api, ApiError, errorMessage } from '@/api'
@@ -252,7 +252,7 @@ function DutyForm({ formRef, routeId, units, duty, onCancel, onSaved, onConflict
     )
   }
 
-  async function submit(event: FormEvent) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
     onConflict(null)

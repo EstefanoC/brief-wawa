@@ -22,6 +22,9 @@ type RouteResponse = Infer<
 type CreateUnitInput = Infer<
   typeof import('@units/units.schemas.js').createUnitSchema
 >;
+type UpdateUnitInput = Infer<
+  typeof import('@units/units.schemas.js').updateUnitSchema
+>;
 type UnitResponse = Infer<
   typeof import('@units/units.schemas.js').unitResponseSchema
 >;

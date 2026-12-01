@@ -21,7 +21,7 @@ import { toUnitResponse } from '@units/units.service.js';
 
 type PopulatedDuty = Omit<Duty, 'unit'> & {
   _id: Types.ObjectId;
-  unit: { _id: Types.ObjectId; code: string; name?: string };
+  unit: { _id: Types.ObjectId; code: string; name?: string; version?: number };
 };
 
 type Window = { unitId: string; start: Date; end: Date };
@@ -70,15 +70,16 @@ export class DutiesService {
         ...(filter.unitId ? { unit: filter.unitId } : {}),
       })
       .sort({ start: 1 })
-      .populate('unit', 'code name')
+      .populate('unit', 'code name version')
       .lean<PopulatedDuty[]>();
     return duties.map(toResponse);
   }
 
   /**
-   * 1. Reserve the window on the unit. 2. Insert the duty. 3. Check the route again: it may have
-   * been deleted between the first check and the insert (RoutesService.remove does the mirror
-   * check). If anything fails, the duty and its window are undone.
+   * 1. Reserve the window on the unit. 2. Insert the duty. 3. Check the route and the unit again:
+   * either may have been deleted between the reservation and the insert (RoutesService.remove and
+   * UnitsService.remove with cascade do the mirror check). If anything fails, the duty and its
+   * window are undone.
    */
   async create(input: DutyInput): Promise<DutyResponse> {
     const window = toWindow(input);
@@ -95,6 +96,7 @@ export class DutiesService {
         windowId,
       });
       await this.assertRouteExists(input.routeId);
+      await this.assertUnitAvailable(input.unitId);
     } catch (error) {
       await this.dutyModel.deleteOne({ _id: dutyId, windowId });
       await this.release(window.unitId, windowId);
@@ -148,9 +150,11 @@ export class DutiesService {
       throw error;
     }
 
-    // The route may have been deleted after the first check (see create). The old window is still
-    // held at this point, so the duty can go back to exactly what it was.
-    if (!(await this.routeModel.exists({ _id: input.routeId }))) {
+    // The route or the new unit may have been deleted after the first check (see create). The old
+    // window is still held at this point, so the duty can go back to exactly what it was.
+    const routeGone = !(await this.routeModel.exists({ _id: input.routeId }));
+    const unitGone = !routeGone && !(await this.isUnitAvailable(input.unitId));
+    if (routeGone || unitGone) {
       await this.dutyModel.updateOne(
         { _id: current._id, windowId },
         {
@@ -164,11 +168,25 @@ export class DutiesService {
         },
       );
       await this.release(window.unitId, windowId);
-      throw new NotFoundException('La ruta no existe');
+      throw new NotFoundException(
+        routeGone ? 'La ruta no existe' : 'La unidad no existe',
+      );
     }
 
     await this.release(current.unit, current.windowId);
     return this.findOne(current._id);
+  }
+
+  private async isUnitAvailable(unitId: string): Promise<boolean> {
+    return Boolean(
+      await this.unitModel.exists({ _id: unitId, deleting: { $ne: true } }),
+    );
+  }
+
+  private async assertUnitAvailable(unitId: string): Promise<void> {
+    if (!(await this.isUnitAvailable(unitId))) {
+      throw new NotFoundException('La unidad no existe');
+    }
   }
 
   async remove(id: string): Promise<void> {
@@ -190,6 +208,8 @@ export class DutiesService {
     const reservation = await this.unitModel.updateOne(
       {
         _id: window.unitId,
+        // A unit being deleted with its duties (UnitsService.remove) takes no new reservations.
+        deleting: { $ne: true },
         busy: {
           $not: { $elemMatch: overlapping(window.start, window.end, dutyId) },
         },
@@ -221,7 +241,7 @@ export class DutiesService {
   private async findOne(id: Types.ObjectId): Promise<DutyResponse> {
     const duty = await this.dutyModel
       .findById(id)
-      .populate('unit', 'code name')
+      .populate('unit', 'code name version')
       .lean<PopulatedDuty>();
     if (!duty) {
       throw new NotFoundException('Duty no encontrado');
@@ -236,7 +256,7 @@ export class DutiesService {
   ): Promise<never> {
     const unit = await this.unitModel
       .findOne(
-        { _id: window.unitId },
+        { _id: window.unitId, deleting: { $ne: true } },
         {
           code: 1,
           busy: { $elemMatch: overlapping(window.start, window.end, dutyId) },

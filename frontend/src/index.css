@@ -292,6 +292,7 @@ main:focus {
   font-size: 0.875rem;
 }
 .success {
+  display: block; /* also used on <output>, which is inline by default */
   color: var(--success);
   font-weight: 500;
   min-height: 1.5em;
@@ -742,8 +743,24 @@ legend {
   border-radius: var(--radius);
 }
 .unit-list li {
-  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--border);
+}
+.unit-list li.is-editing {
+  background: var(--primary-soft);
+}
+.unit-list__info {
+  min-width: 0; /* long descriptions wrap instead of pushing the buttons out */
+  overflow-wrap: anywhere;
+}
+.unit-list__actions {
+  flex: none;
+  display: flex;
+  gap: var(--space-2);
 }
 .unit-list li:last-child {
   border-bottom: 0;

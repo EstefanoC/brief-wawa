@@ -46,6 +46,9 @@ Otras dos reglas del mismo tipo, verificadas con pruebas de concurrencia:
 
 - **Editar una ruta** envía la `version` que el cliente cargó. El `PUT` es un único `findOneAndUpdate` condicionado a esa versión, que además la incrementa. Si otra persona guardó antes, responde 409 `ROUTE_CHANGED` en lugar de pisar sus cambios.
 - **Borrar una ruta** contra **asignarle un duty** al mismo tiempo: cada lado vuelve a comprobar después de escribir. La ruta se restaura si apareció un duty, y el duty se deshace si la ruta ya no existe. Así nunca queda un duty apuntando a una ruta borrada.
+- **Editar una unidad** usa la misma `version` que las rutas (409 `UNIT_CHANGED`) y solo cambia `code` y `name`, nunca `busy`.
+- **Borrar una unidad** sin `cascade` es un único `findOneAndDelete` condicionado a `busy: { $size: 0 }`. Cada duty reserva su ventana en la unidad antes de guardarse, así que una lista vacía garantiza que no tiene duties, ni siquiera uno que se esté asignando en ese momento. No reemplazarlo por "contar duties y después borrar". Si tiene duties, responde 409 `UNIT_HAS_DUTIES` con cuántos son y el aviso para el usuario.
+- **Borrar una unidad con `cascade=true`** (solo después de que el usuario confirme el aviso): se marca `deleting` (y desde ahí no acepta reservas), se borran sus duties, se borra la unidad y se repite el borrado de duties. `DutiesService` vuelve a comprobar la unidad después de guardar un duty y lo deshace si no existe o se está eliminando. Lo cubre una prueba que fuerza el orden peligroso (`units.e2e-spec.ts`, "orden forzado").
 
 ## Skills
 

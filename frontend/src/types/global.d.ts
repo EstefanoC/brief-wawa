@@ -8,8 +8,10 @@ type Route = { id: string; name: string; points: RoutePoint[]; version: number; 
 type RouteInput = { name: string; points: RoutePoint[] }
 type RouteUpdateInput = RouteInput & { version: number }
 
-type Unit = { id: string; code: string; name?: string }
+/** `version` goes up with every edit; an edit sends the version it loaded. */
+type Unit = { id: string; code: string; name?: string; version: number }
 type UnitInput = { code: string; name?: string }
+type UpdateUnitInput = UnitInput & { version: number }
 
 type Duty = { id: string; routeId: string; unit: Unit; start: string; end: string }
 type DutyInput = { routeId: string; unitId: string; start: string; end: string }

@@ -38,6 +38,16 @@ export class Unit {
   @Prop({ type: [BusyWindowSchema], default: [] })
   busy: BusyWindow[];
 
+  // Incremented by every edit of code or name (not by duty reservations). An edit only commits if
+  // the unit is still at the version the client loaded: concurrent edits can't overwrite each other.
+  @Prop({ default: 0 })
+  version: number;
+
+  // Set while the unit is being deleted together with its duties (UnitsService.remove): from then
+  // on it takes no new reservations, so no duty can be assigned to it halfway through.
+  @Prop()
+  deleting?: boolean;
+
   createdAt: Date;
   updatedAt: Date;
 }

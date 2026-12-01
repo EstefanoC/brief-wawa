@@ -8,21 +8,26 @@
 
 Información relevante:
 
-- Tiempo invertido: 4h
+- Tiempo invertido: **4h**
 - Se uso Claude como herramienta IA
 
-A continuación explicaré que construí:
+### Explicaré que construí:
 
-Un MVP con un frontend sencillo, con 3 páginas base, una donde muestra las rutas, otra donde muestra las unidades y una que muestra las llamadas API con swagger.
+Un MVP con un frontend sencillo totalmente responsive y accesible, con 3 páginas base, una donde muestra las rutas, otra donde muestra las unidades y una que muestra las llamadas API con swagger.
 
-Un backend que maneja la logica correcta de solapación y posible error de los duties y rutas de cada unidad, tiene un test interno para verificar que todo funciona como lo esperado.
+Un backend que maneja la lógica correcta de solapación y posible error de los duties y rutas de cada unidad, tiene un test interno para verificar que todo funciona como lo esperado.
 
-Cada pantalla tiene validación del lado del cliente para verificar que la fecha y hora de la unidad no choque con otra ademas de ir de la mano con los colores de la marca y simplificar el UI UX para que cumpla con las tareas básicas
+Cada pantalla tiene validación del lado del cliente para verificar que la fecha y hora de la unidad no choque con otra ademas de ir de la mano con los colores de la marca y simplificar el UI UX para que cumpla con las tareas básicas.
 
-A continuación explicaré que deje afuera y que hubiera hecho con más tiempo:
+En el código se puede encontrar buenas practicas usando lint, prettier, husky, test y instrucciones para que la IA entienda el contexto del proyecto y que debe hacer.
+
+### Explicaré que deje afuera y que hubiera hecho con más tiempo:
 
 - Lo ideal es que la API de google maps maneje las rutas, con los Km y tiempos estimados ademas de validar los limites y que las rutas sean validas dentro de un area definida, lo omití por tema de tiempo
+- No eliminaria los registros si no que le agregaria un valor booleano como "isDelete" , no lo hice porque no lo vi necesario para la lógica que se iba a evaluar
+- Yo usaria otros recursos visuales como iconos en las unidades y rutas para mejorar el UI UX de la interfaz, sin embargo le di prioridad a la lógica de negocio
 - Hubiera agregado autenticación por solicitudes para poner un limite y evitar saturación con trafico irreal proviniento de un usuario
+- Para mejorar la UI UX del usuario hubiera agregado modales o toast mas intuitivos para enviar mensajes, no lo hice por falta de tiempo
 
 ## Repository
 

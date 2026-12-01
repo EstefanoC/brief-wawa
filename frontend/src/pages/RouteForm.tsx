@@ -1,6 +1,6 @@
 // React
 import { Link, useNavigate, useParams } from 'react-router'
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'react'
 
 // API
 import { api, ApiError, errorMessage } from '@/api'
@@ -152,7 +152,7 @@ export function RouteForm() {
     setAnnouncement(`Punto ${index + 1} eliminado`)
   }
 
-  async function submit(event: FormEvent) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setServerError('')
     const found = validate(name, points)
