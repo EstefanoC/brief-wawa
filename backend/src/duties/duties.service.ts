@@ -66,7 +66,11 @@ export class DutiesService {
     return duties.map(toResponse);
   }
 
-  /** 1. Reserve the window on the unit. 2. Insert the duty; if that fails, release the window. */
+  /**
+   * 1. Reserve the window on the unit. 2. Insert the duty. 3. Check the route again: it may have
+   * been deleted between the first check and the insert (RoutesService.remove does the mirror
+   * check). If anything fails, the duty and its window are undone.
+   */
   async create(input: DutyInput): Promise<DutyResponse> {
     const window = toWindow(input);
     await this.assertRouteExists(input.routeId);
@@ -81,7 +85,9 @@ export class DutiesService {
         ...dates(window),
         windowId,
       });
+      await this.assertRouteExists(input.routeId);
     } catch (error) {
+      await this.dutyModel.deleteOne({ _id: dutyId, windowId });
       await this.release(window.unitId, windowId);
       throw error;
     }
@@ -131,6 +137,25 @@ export class DutiesService {
     } catch (error) {
       await this.release(window.unitId, windowId);
       throw error;
+    }
+
+    // The route may have been deleted after the first check (see create). The old window is still
+    // held at this point, so the duty can go back to exactly what it was.
+    if (!(await this.routeModel.exists({ _id: input.routeId }))) {
+      await this.dutyModel.updateOne(
+        { _id: current._id, windowId },
+        {
+          $set: {
+            route: current.route,
+            unit: current.unit,
+            start: current.start,
+            end: current.end,
+            windowId: current.windowId,
+          },
+        },
+      );
+      await this.release(window.unitId, windowId);
+      throw new NotFoundException('La ruta no existe');
     }
 
     await this.release(current.unit, current.windowId);

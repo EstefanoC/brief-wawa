@@ -20,7 +20,11 @@ import {
 import { z } from 'zod';
 import { objectId, openApi } from '../common/validation.js';
 import { RoutesService } from './routes.service.js';
-import { routeInputSchema, routeResponseSchema } from './routes.schemas.js';
+import {
+  routeInputSchema,
+  routeResponseSchema,
+  routeUpdateSchema,
+} from './routes.schemas.js';
 
 @ApiTags('routes')
 @Controller('routes')
@@ -53,12 +57,17 @@ export class RoutesController {
   @ApiOperation({
     summary:
       'Edita una ruta: reemplaza el nombre y la lista ordenada de puntos',
+    description:
+      'Envía la `version` que leíste. Si otra persona guardó la ruta antes, responde 409 ROUTE_CHANGED y no cambia nada.',
   })
   @ApiOkResponse({ schema: openApi(routeResponseSchema) })
   @ApiNotFoundResponse({ description: 'La ruta no existe' })
+  @ApiConflictResponse({
+    description: 'La ruta cambió desde que la leíste (ROUTE_CHANGED)',
+  })
   update(
     @Param('id', { schema: objectId }) id: string,
-    @Body({ schema: routeInputSchema }) body: RouteInput,
+    @Body({ schema: routeUpdateSchema }) body: RouteUpdateInput,
   ) {
     return this.routes.update(id, body);
   }

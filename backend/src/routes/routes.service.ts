@@ -35,30 +35,54 @@ export class RoutesService {
     return toResponse(route.toObject());
   }
 
-  async update(id: string, input: RouteInput): Promise<RouteResponse> {
-    // One statement that replaces name and points; no read-modify-save.
+  /**
+   * Replaces name and points in ONE conditional statement: it only matches if the route is still
+   * at the version the client loaded, and bumps the version in the same write. Of two people
+   * saving at once, one commits and the other gets 409 instead of silently losing their changes.
+   */
+  async update(id: string, input: RouteUpdateInput): Promise<RouteResponse> {
+    const { version, name, points } = input;
     const route = await this.routeModel
-      .findByIdAndUpdate(
-        id,
-        { $set: input },
+      .findOneAndUpdate(
+        // Routes stored before `version` existed have no field: they count as version 0.
+        { _id: id, version: version === 0 ? { $in: [0, null] } : version },
+        { $set: { name, points }, $inc: { version: 1 } },
         { returnDocument: 'after', runValidators: true },
       )
       .lean<RouteRecord>();
-    return route ? toResponse(route) : notFound();
+    if (route) return toResponse(route);
+
+    if (await this.routeModel.exists({ _id: id })) {
+      throw new ConflictException({
+        statusCode: 409,
+        error: 'Conflict',
+        errorCode: 'ROUTE_CHANGED',
+        message:
+          'Otra persona modificó esta ruta mientras la editabas. Carga la versión actual y vuelve a aplicar tus cambios',
+      });
+    }
+    notFound();
   }
 
+  /**
+   * A route with duties is not deleted: the duties would point to nothing. Without transactions,
+   * "check, then delete" leaves a gap where a duty can be assigned in between, so it is checked
+   * again after deleting: if a duty slipped in, the route is put back and the delete is refused.
+   * Assigning a duty does the mirror check (DutiesService), so one of the two always notices.
+   */
   async remove(id: string): Promise<void> {
-    // A route with duties is not deleted: the duties would point to nothing.
-    if (await this.dutyModel.exists({ route: id })) {
-      throw new ConflictException(
-        'La ruta tiene duties asignados; elimínalos antes de borrarla',
-        {
-          errorCode: 'ROUTE_HAS_DUTIES',
-        },
-      );
+    await this.assertNoDuties(id);
+    const deleted = await this.routeModel.findOneAndDelete({ _id: id }).lean();
+    if (!deleted) notFound();
+
+    if (await this.dutyModel.exists({ route: deleted._id })) {
+      await this.routeModel.collection.insertOne(deleted);
+      routeHasDuties();
     }
-    const { deletedCount } = await this.routeModel.deleteOne({ _id: id });
-    if (deletedCount === 0) notFound();
+  }
+
+  private async assertNoDuties(id: string): Promise<void> {
+    if (await this.dutyModel.exists({ route: id })) routeHasDuties();
   }
 }
 
@@ -71,6 +95,7 @@ function toResponse(route: RouteRecord): RouteResponse {
       lat,
       lng,
     })),
+    version: route.version ?? 0,
     createdAt: route.createdAt.toISOString(),
     updatedAt: route.updatedAt.toISOString(),
   };
@@ -78,4 +103,11 @@ function toResponse(route: RouteRecord): RouteResponse {
 
 function notFound(): never {
   throw new NotFoundException('Ruta no encontrada');
+}
+
+function routeHasDuties(): never {
+  throw new ConflictException(
+    'La ruta tiene duties asignados; elimínalos antes de borrarla',
+    { errorCode: 'ROUTE_HAS_DUTIES' },
+  );
 }

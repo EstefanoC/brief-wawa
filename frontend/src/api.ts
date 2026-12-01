@@ -40,7 +40,7 @@ export const api = {
     list: () => request<Route[]>('GET', '/routes'),
     get: (id: string) => request<Route>('GET', `/routes/${id}`),
     create: (input: RouteInput) => request<Route>('POST', '/routes', input),
-    update: (id: string, input: RouteInput) => request<Route>('PUT', `/routes/${id}`, input),
+    update: (id: string, input: RouteUpdateInput) => request<Route>('PUT', `/routes/${id}`, input),
     remove: (id: string) => request<void>('DELETE', `/routes/${id}`),
   },
   units: {

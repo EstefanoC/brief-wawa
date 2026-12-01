@@ -517,6 +517,11 @@ legend {
   border-radius: var(--radius);
   padding: var(--space-3);
 }
+/* The point the next map click will place: dashed purple outline + hint text (not color alone). */
+.point-editor__item--pending {
+  border: 2px dashed var(--primary);
+  background: var(--primary-soft);
+}
 .point-editor__fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -658,9 +663,63 @@ legend {
   border-bottom: 0;
 }
 
+/* Keyboard focus scrolls elements clear of the fixed toast at the bottom (never hidden under it). */
+html {
+  scroll-padding-bottom: 112px;
+}
+
+/* Toast: bottom of the screen, above the map, never covering the whole width on desktop. */
+.toast-region {
+  position: fixed;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none; /* the empty region must not block clicks on the page */
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 480px;
+  width: 100%;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  color: #7f1d1d; /* 9.2:1 on the soft red */
+  box-shadow: 0 6px 20px rgb(42 20 64 / 0.18);
+  animation: toast-in 180ms ease-out;
+}
+.toast p {
+  margin: 0;
+  flex: 1;
+  font-weight: 500;
+}
+.toast p::before {
+  content: '⚠ '; /* the meaning doesn't rest on the red alone */
+}
+.toast__close {
+  flex: none;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
     scroll-behavior: auto !important;
   }
 }

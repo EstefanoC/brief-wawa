@@ -3,9 +3,13 @@ import { useEffect, useRef } from 'react'
 import { mapId, mapsApiKey as apiKey } from '../config'
 
 type Props = {
-  points: RoutePoint[]
-  /** When set, clicking the map adds a point there (route form). */
-  onAddPoint?: (point: RoutePoint) => void
+  /**
+   * The route's points in order. `null` is a point without valid coordinates yet (route form): it
+   * isn't drawn, but it keeps its place, so every marker shows the same number as in the list.
+   */
+  points: (RoutePoint | null)[]
+  /** When set, clicking the map reports the clicked spot (route form). */
+  onMapClick?: (point: RoutePoint) => void
   label: string
 }
 
@@ -16,19 +20,21 @@ type Props = {
  * The map can't be read by a screen reader, so every page that shows one also lists the points
  * as text.
  */
-export function RouteMap({ points, onAddPoint, label }: Props) {
+export function RouteMap({ points, onMapClick, label }: Readonly<Props>) {
   if (!apiKey) {
     return (
       <div className="map map--empty" role="note">
         <p>
           Mapa no disponible: falta <code>VITE_GOOGLE_MAPS_API_KEY</code> en <code>frontend/.env</code>.
-          {onAddPoint ? ' Puedes escribir las coordenadas en la lista.' : ' Los puntos se muestran en la lista.'}
+          {onMapClick ? ' Puedes escribir las coordenadas en la lista.' : ' Los puntos se muestran en la lista.'}
         </p>
       </div>
     )
   }
 
-  const path = points.map(({ lat, lng }) => ({ lat, lng }))
+  // Only the points with coordinates, each with its number in the list.
+  const located = points.flatMap((point, index) => (point ? [{ ...point, number: index + 1 }] : []))
+  const path = located.map(({ lat, lng }) => ({ lat, lng }))
   // Google Maps takes colors as props, not CSS: read them from the brand tokens in index.css.
   const color = {
     line: cssVar('--primary'),
@@ -47,25 +53,25 @@ export function RouteMap({ points, onAddPoint, label }: Props) {
           clickableIcons={false}
           internalUsageAttributionIds={['gmp_git_agentskills_v1']}
           onClick={
-            onAddPoint &&
+            onMapClick &&
             ((event: MapMouseEvent) => {
               const latLng = event.detail.latLng
-              if (latLng) onAddPoint({ lat: round(latLng.lat), lng: round(latLng.lng) })
+              if (latLng) onMapClick({ lat: round(latLng.lat), lng: round(latLng.lng) })
             })
           }
         >
           {path.length > 1 && <Polyline path={path} strokeColor={color.line} strokeOpacity={0.9} strokeWeight={4} />}
-          {points.map((point, index) => (
+          {located.map((point) => (
             <AdvancedMarker
-              key={index}
+              key={point.number}
               position={{ lat: point.lat, lng: point.lng }}
-              title={`${index + 1}. ${point.name ?? 'Punto sin nombre'}`}
+              title={`${point.number}. ${point.name ?? 'Punto sin nombre'}`}
             >
               <Pin
                 background={color.pin}
                 borderColor={color.pinBorder}
                 glyphColor={color.pinText}
-                glyphText={String(index + 1)}
+                glyphText={String(point.number)}
               />
             </AdvancedMarker>
           ))}
@@ -77,7 +83,7 @@ export function RouteMap({ points, onAddPoint, label }: Props) {
 }
 
 /** Frames all points when the set of points first becomes available or its size changes. */
-function FitToPoints({ points }: { points: google.maps.LatLngLiteral[] }) {
+function FitToPoints({ points }: Readonly<{ points: google.maps.LatLngLiteral[] }>) {
   const map = useMap()
   // Re-frame only when points are added or removed, not on every edit of a coordinate:
   // the effect reads the latest points through a ref and depends on the count alone.

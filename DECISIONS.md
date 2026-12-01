@@ -10,6 +10,10 @@ Decisiones importantes del proyecto: qué propuso o hizo la IA (Claude Code), qu
 - **Sin GraphQL ni Prisma:** le pedí a la IA que lo evaluara y no acepté usar ninguno. Prisma necesita un replica set y no puede expresar la operación atómica de los duties. GraphQL no aporta nada a vistas simples que REST + Swagger ya cubren.
 - **Zod en lugar de class-validator:** la IA lo propuso y lo acepté, porque Swagger documenta la API desde el mismo esquema que valida.
 
+## Calidad del código
+
+- **Husky en cada commit:** decidí usar Husky para evitar errores antes de que lleguen al repositorio. Cada commit valida el mensaje con commitlint (Conventional Commits), aplica Prettier a los archivos modificados y, en el proyecto que toca, exige lint sin ningún warning y un build correcto.
+
 ## Integridad de los duties
 
 - **Sin Docker Compose:** la IA propuso un docker-compose con MongoDB en replica set para usar transacciones. Lo rechacé: es un MVP y no quiero infraestructura extra.

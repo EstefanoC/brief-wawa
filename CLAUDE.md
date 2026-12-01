@@ -8,6 +8,7 @@ MVP de planificación de transporte para una prueba técnica.
 - **Prioridad:** primero el núcleo obligatorio (rutas, duties con la regla de no-solapamiento, vistas de lista y detalle con mapa, persistencia). Lo opcional va después, salvo Swagger, que se mantiene siempre.
 - **Simplicidad:** nada de infraestructura ni capas que el brief no pida (sin Docker, sin GraphQL, sin Prisma). Las mínimas dependencias necesarias.
 - **pnpm siempre**, en `backend/` y en `frontend/`: `pnpm install`, `pnpm add`, `pnpm <script>`, `pnpm dlx` en lugar de `npx`. Nunca npm ni yarn, ni sus lockfiles (`package-lock.json`, `yarn.lock`). pnpm solo deja usar lo declarado en `package.json`: si algo falla por un paquete que no se encuentra, decláralo en lugar de importarlo de forma indirecta. Los scripts de instalación de dependencias están bloqueados salvo los permitidos en `allowBuilds` (`pnpm-workspace.yaml`).
+- **Mapa sin costo:** solo Maps JavaScript API (mapa, marcadores y línea recta). Ninguna API de Google que cobre por solicitud (Routes, Roads, Geocoding, Places). Las comprobaciones se hacen sin red: por ejemplo, el clic en el mar se detecta con `frontend/src/land.ts` y los datos de Natural Earth (`frontend/public/data/land.json`, generado por `frontend/scripts/build-land.mjs`).
 - **Commits:** mensajes con Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`…), validados por commitlint. El hook `pre-commit` (Husky, en la raíz) aplica Prettier a los archivos en el commit y, en cada proyecto que el commit toca, corre `pnpm lint` (cero warnings) y `pnpm build`. Nunca usar `--no-verify`: si un hook falla, se corrige la causa. El `package.json` de la raíz solo tiene estas herramientas; las apps siguen en `backend/` y `frontend/`.
 - **Tipos globales:** los tipos e interfaces que se usan en más de un archivo van en `src/types/global.d.ts` (backend y frontend) y se usan sin `import`. Ese archivo no lleva `import`/`export` arriba del todo, porque si los tiene sus tipos dejan de ser globales. En el backend se derivan del esquema Zod con `Infer<typeof import('…').schema>`, nunca se reescriben a mano. Los tipos privados de un solo archivo (props de un componente, tipos auxiliares) se quedan en ese archivo. Las clases (`ApiError`, los esquemas de Mongoose) son valores y se importan normalmente.
 - **`DECISIONS.md`:** pide permiso antes de modificarlo. Solo decisiones importantes del proyecto, cada una en una línea: qué propuso o hizo la IA, qué decidí yo y por qué. Por ejemplo: «La IA usa npm, pero decidí usar pnpm por seguridad y mejor manejo de paquetes.» Sin detalles de implementación.
@@ -22,6 +23,11 @@ TypeScript · NestJS + Mongoose (`backend/`) · React + Vite (`frontend/`) · Mo
 ## Regla de solapamiento (núcleo)
 
 Sin transacciones: el MongoDB local no es replica set. Cada `Unit` guarda sus ventanas ocupadas (`busy`). Para reservar una ventana se hace **un único `updateOne` condicional** que agrega la ventana solo si no se solapa con ninguna existente. Editar un duty pasa por la misma reserva (ignorando la ventana del propio duty) y solo confirma si el duty conserva la ventana que tenía al empezar (`windowId`). No reemplazar esto por "leer, comprobar y luego escribir": eso deja una ventana entre la lectura y la escritura en la que dos solicitudes simultáneas pasan las dos.
+
+Otras dos reglas del mismo tipo, verificadas con pruebas de concurrencia:
+
+- **Editar una ruta** envía la `version` que el cliente cargó. El `PUT` es un único `findOneAndUpdate` condicionado a esa versión, que además la incrementa. Si otra persona guardó antes, responde 409 `ROUTE_CHANGED` en lugar de pisar sus cambios.
+- **Borrar una ruta** contra **asignarle un duty** al mismo tiempo: cada lado vuelve a comprobar después de escribir. La ruta se restaura si apareció un duty, y el duty se deshace si la ruta ya no existe. Así nunca queda un duty apuntando a una ruta borrada.
 
 ## Skills
 

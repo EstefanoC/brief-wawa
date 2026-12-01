@@ -3,8 +3,10 @@
 // This file must not have top-level imports or exports, or its types stop being global.
 
 type RoutePoint = { name?: string; lat: number; lng: number }
-type Route = { id: string; name: string; points: RoutePoint[]; createdAt: string; updatedAt: string }
+/** `version` goes up with every edit; an edit sends the version it loaded (see RouteUpdateInput). */
+type Route = { id: string; name: string; points: RoutePoint[]; version: number; createdAt: string; updatedAt: string }
 type RouteInput = { name: string; points: RoutePoint[] }
+type RouteUpdateInput = RouteInput & { version: number }
 
 type Unit = { id: string; code: string; name?: string }
 type UnitInput = { code: string; name?: string }

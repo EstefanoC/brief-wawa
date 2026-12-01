@@ -1,10 +1,23 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+// React
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { api, errorMessage } from '../api'
-import { ErrorBox, Loading } from '../components/Feedback'
-import { useTitle } from '../useTitle'
+
+// API
+import { api, ApiError, errorMessage } from '../api'
+
+// Components
 import { Icon } from '../components/Icon'
 import { RouteMap } from '../components/RouteMap'
+import { ErrorBox, Loading } from '../components/Feedback'
+import { Toast, type ToastMessage } from '../components/Toast'
+
+// Land / sea check for map clicks
+import { loadLand } from '../land'
+
+// Hook
+import { useTitle } from '../useTitle'
+
+// Config
 import { mapsEnabled } from '../config'
 
 // Inputs hold text so a half-typed coordinate ("-0.") isn't lost; it's parsed on submit.
@@ -27,24 +40,37 @@ export function RouteForm() {
   const [serverError, setServerError] = useState('')
   const [saving, setSaving] = useState(false)
   const [announcement, setAnnouncement] = useState('')
+  const [toast, setToast] = useState<ToastMessage | null>(null)
+  const closeToast = useCallback(() => setToast(null), [])
   const listRef = useRef<HTMLOListElement>(null)
   // What the form held when it opened, to tell whether there are unsaved changes.
   const [saved, setSaved] = useState(snapshot('', []))
   const dirty = loaded && !saving && snapshot(name, points) !== saved
+  // The version this form loaded. Saving sends it back: if someone else saved the route in the
+  // meantime, the API answers 409 ROUTE_CHANGED instead of silently overwriting their changes.
+  const [version, setVersion] = useState(0)
+  const [stale, setStale] = useState(false)
 
-  useEffect(() => {
-    if (!id) return
-    api.routes.get(id).then(
+  const loadRoute = useCallback((routeId: string) => {
+    api.routes.get(routeId).then(
       (route) => {
+        setServerError('')
+        setStale(false)
         const loadedPoints = route.points.map((p) => ({ name: p.name ?? '', lat: String(p.lat), lng: String(p.lng) }))
         setName(route.name)
         setPoints(loadedPoints)
+        setVersion(route.version)
         setSaved(snapshot(route.name, loadedPoints))
+        setErrors(noErrors)
         setLoaded(true)
       },
       (e: unknown) => setServerError(errorMessage(e)),
     )
-  }, [id])
+  }, [])
+
+  useEffect(() => {
+    if (id) loadRoute(id)
+  }, [id, loadRoute])
 
   // Closing or reloading the tab with unsaved changes asks first. (Links inside the app don't:
   // that needs React Router's data router, which this MVP doesn't use.)
@@ -55,8 +81,38 @@ export function RouteForm() {
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
 
+  // null = not on the map yet (no valid coordinates). The map keeps each point's list number.
   const parsed = points.map(parsePoint)
-  const mapPoints = parsed.filter((p): p is RoutePoint => p !== null)
+  // The first point added with "Agregar punto" that still has no coordinates: the next map click
+  // places it, instead of adding yet another point.
+  const pending = points.findIndex(isUnplaced)
+
+  // Download the land data as the form opens, so the first click is checked without waiting.
+  useEffect(() => {
+    if (mapsEnabled) void loadLand()
+  }, [])
+
+  async function placeFromMap(point: RoutePoint) {
+    const land = await loadLand()
+    // If the data couldn't load (land === null), the click goes through: never block the form.
+    if (land && !land.isOnLand(point)) {
+      setToast({
+        id: Date.now(),
+        text: 'No se puede agregar un punto en el mar. Haz clic sobre tierra firme o escribe las coordenadas.',
+      })
+      return
+    }
+    setToast(null)
+    const lat = String(point.lat)
+    const lng = String(point.lng)
+    // Recomputed on the latest state: two quick clicks can't both place the same pending point.
+    setPoints((current) => {
+      const target = current.findIndex(isUnplaced)
+      if (target === -1) return [...current, { name: '', lat, lng }]
+      return current.map((p, i) => (i === target ? { ...p, lat, lng } : p))
+    })
+    setAnnouncement(pending === -1 ? `Punto ${points.length + 1} agregado` : `Punto ${pending + 1} ubicado en el mapa`)
+  }
 
   function addPoint(point?: RoutePoint) {
     setPoints((current) => [
@@ -117,10 +173,11 @@ export function RouteForm() {
     }
     setSaving(true)
     try {
-      const route = id ? await api.routes.update(id, input) : await api.routes.create(input)
+      const route = id ? await api.routes.update(id, { ...input, version }) : await api.routes.create(input)
       navigate(`/routes/${route.id}`)
     } catch (e) {
       setServerError(errorMessage(e))
+      setStale(e instanceof ApiError && e.errorCode === 'ROUTE_CHANGED')
       setSaving(false)
     }
   }
@@ -137,7 +194,26 @@ export function RouteForm() {
       <h1>{editing ? 'Editar ruta' : 'Nueva ruta'}</h1>
 
       <form className="stack" onSubmit={submit} noValidate>
-        <ErrorBox>{serverError}</ErrorBox>
+        <ErrorBox>
+          {serverError && (
+            <>
+              <p>{serverError}.</p>
+              {stale && id && (
+                <p>
+                  Tus cambios siguen en pantalla; anótalos si los necesitas.{' '}
+                  <button
+                    type="button"
+                    className="button button--small"
+                    onClick={() => loadRoute(id)}
+                    disabled={saving}
+                  >
+                    Cargar la versión actual
+                  </button>
+                </p>
+              )}
+            </>
+          )}
+        </ErrorBox>
 
         <div className="field">
           <label htmlFor="route-name">Nombre de la ruta</label>
@@ -161,13 +237,15 @@ export function RouteForm() {
         <fieldset className="points">
           <legend>Puntos, en orden de recorrido</legend>
           <p className="muted" id="points-help">
-            {mapsEnabled
-              ? 'Haz clic en el mapa para agregar un punto, o agrégalo y escribe sus coordenadas. Mínimo 2.'
-              : 'Agrega los puntos y escribe sus coordenadas. Mínimo 2.'}
+            {!mapsEnabled
+              ? 'Agrega los puntos y escribe sus coordenadas. Mínimo 2.'
+              : pending === -1
+                ? 'Haz clic en el mapa para agregar un punto, o usa «Agregar punto» y escribe sus coordenadas. Mínimo 2.'
+                : `El próximo clic en el mapa ubica el punto ${pending + 1}. También puedes escribir sus coordenadas.`}
           </p>
 
           <div className="split">
-            <RouteMap points={mapPoints} onAddPoint={addPoint} label="Mapa para agregar puntos" />
+            <RouteMap points={parsed} onMapClick={placeFromMap} label="Mapa para agregar y ubicar puntos" />
 
             <div>
               {points.length > 0 && (
@@ -176,7 +254,12 @@ export function RouteForm() {
                     const n = index + 1
                     const pointErrors = errors.byPoint[index] ?? {}
                     return (
-                      <li key={index} className="point-editor__item">
+                      <li
+                        key={index}
+                        className={
+                          index === pending ? 'point-editor__item point-editor__item--pending' : 'point-editor__item'
+                        }
+                      >
                         <span className="badge" aria-hidden="true">
                           {n}
                         </span>
@@ -212,6 +295,13 @@ export function RouteForm() {
                               )}
                             </div>
                           ))}
+                          {index === pending && (
+                            <p className="field__help field--wide">
+                              {mapsEnabled
+                                ? 'Sin ubicar: haz clic en el mapa o escribe sus coordenadas.'
+                                : 'Sin ubicar: escribe sus coordenadas.'}
+                            </p>
+                          )}
                         </div>
                         <div className="point-editor__actions">
                           <button
@@ -273,8 +363,14 @@ export function RouteForm() {
           </Link>
         </div>
       </form>
+      <Toast toast={toast} onClose={closeToast} />
     </>
   )
+}
+
+/** A point added with «Agregar punto» that has no coordinates yet. */
+function isUnplaced(p: PointDraft): boolean {
+  return p.lat.trim() === '' && p.lng.trim() === ''
 }
 
 function parsePoint(p: PointDraft): RoutePoint | null {

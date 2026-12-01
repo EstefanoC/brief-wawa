@@ -1,5 +1,6 @@
 {
   "name": "wawa-brief",
+  "author": "EstefanoC",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.3.0",

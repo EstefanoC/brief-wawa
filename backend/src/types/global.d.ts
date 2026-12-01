@@ -12,6 +12,9 @@ type Env = Infer<typeof import('../config.js').envSchema>;
 type RouteInput = Infer<
   typeof import('../routes/routes.schemas.js').routeInputSchema
 >;
+type RouteUpdateInput = Infer<
+  typeof import('../routes/routes.schemas.js').routeUpdateSchema
+>;
 type RouteResponse = Infer<
   typeof import('../routes/routes.schemas.js').routeResponseSchema
 >;

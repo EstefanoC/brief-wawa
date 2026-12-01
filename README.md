@@ -4,6 +4,26 @@
 
 - Small MVP software of transport control
 
+## Feedback of Brief
+
+Información relevante:
+
+- Tiempo invertido: 4h
+- Se uso Claude como herramienta IA
+
+A continuación explicaré que construí:
+
+Un MVP con un frontend sencillo, con 3 páginas base, una donde muestra las rutas, otra donde muestra las unidades y una que muestra las llamadas API con swagger.
+
+Un backend que maneja la logica correcta de solapación y posible error de los duties y rutas de cada unidad, tiene un test interno para verificar que todo funciona como lo esperado.
+
+Cada pantalla tiene validación del lado del cliente para verificar que la fecha y hora de la unidad no choque con otra
+
+A continuación explicaré que deje afuera y que hubiera hecho con más tiempo:
+
+- Lo ideal es que la API de google maps maneje las rutas, con los Km y tiempos estimados ademas de validar los limites y que las rutas sean validas dentro de un area definida, lo omití por tema de tiempo
+- Hubiera agregado autenticación por solicitudes para poner un limite y evitar saturación con trafico irreal proviniento de un usuario
+
 ## Repository
 
 - [Github](https://github.com/EstefanoC/brief-wawa)
