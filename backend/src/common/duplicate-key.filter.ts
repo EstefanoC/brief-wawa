@@ -7,7 +7,7 @@ import { mongo } from 'mongoose';
 
 const DUPLICATE_KEY = 11000;
 
-/** A unique index refused the write: answer 409 naming the field, instead of a 500. */
+// A unique index refused the write: answer 409 naming the field, instead of a 500.
 @Catch(mongo.MongoServerError)
 export class DuplicateKeyFilter extends BaseExceptionFilter {
   catch(error: mongo.MongoServerError, host: ArgumentsHost) {

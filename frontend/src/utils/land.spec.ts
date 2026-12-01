@@ -6,10 +6,12 @@ import { performance } from 'node:perf_hooks'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // Utils
-import { createLandIndex, loadLand, type LandPolygon } from '@/land'
+import { createLandIndex, loadLand, type LandPolygon } from '@utils/land'
 
 // The real data the app downloads. Fixture coordinates below are approximate test inputs only.
-const polygons: LandPolygon[] = JSON.parse(readFileSync(new URL('../public/data/land.json', import.meta.url), 'utf8'))
+const polygons: LandPolygon[] = JSON.parse(
+  readFileSync(new URL('../../public/data/land.json', import.meta.url), 'utf8'),
+)
 const land = createLandIndex(polygons)
 const at = (lat: number, lng: number) => ({ lat, lng })
 
@@ -83,7 +85,7 @@ describe('loadLand', () => {
 
 describe('rendimiento', () => {
   it('indexa el mundo y comprueba un clic muy por debajo de lo que se nota (<16 ms)', () => {
-    const raw = readFileSync(new URL('../public/data/land.json', import.meta.url), 'utf8')
+    const raw = readFileSync(new URL('../../public/data/land.json', import.meta.url), 'utf8')
     const t0 = performance.now()
     const index = createLandIndex(JSON.parse(raw))
     const indexMs = performance.now() - t0

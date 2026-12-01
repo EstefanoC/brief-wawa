@@ -8,12 +8,8 @@ export type ToastMessage = { id: number; text: string }
 
 const VISIBLE_MS = 5000
 
-/**
- * A short notice that doesn't interrupt: it never takes the focus, screen readers announce it
- * (polite live region, always in the page so the announcement is reliable), and it hides itself
- * after 5 s. The timer pauses while the pointer or the keyboard focus is on it, and it has a
- * close button.
- */
+// Short notice: never takes the focus, announced by a polite live region that is always in the page,
+// hides after 5 s (paused while hovered or focused), and has a close button.
 export function Toast({ toast, onClose }: Readonly<{ toast: ToastMessage | null; onClose: () => void }>) {
   const [paused, setPaused] = useState(false)
 

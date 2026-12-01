@@ -5,7 +5,7 @@ export class ApiError extends Error {
   readonly status: number
   readonly errorCode?: string
   readonly conflict?: DutyConflict
-  /** 409 UNIT_HAS_DUTIES: how many duties deleting the unit would also delete. */
+  // 409 UNIT_HAS_DUTIES: how many duties deleting the unit would also delete.
   readonly duties?: number
 
   constructor(status: number, body: unknown) {

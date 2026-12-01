@@ -26,11 +26,9 @@ type PopulatedDuty = Omit<Duty, 'unit'> & {
 
 type Window = { unitId: string; start: Date; end: Date };
 
-/**
- * Busy windows that collide with [start, end). Windows are half-open: a duty ending at 10:00 and
- * one starting at 10:00 don't overlap. `ignoreDutyId` leaves out the windows of the duty being
- * edited, so moving a duty within its own slot isn't a conflict with itself.
- */
+// Busy windows that collide with [start, end). Windows are half-open: a duty ending at 10:00 and
+// one starting at 10:00 don't overlap. `ignoreDutyId` leaves out the windows of the duty being
+// edited, so moving a duty within its own slot isn't a conflict with itself.
 function overlapping(start: Date, end: Date, ignoreDutyId?: Types.ObjectId) {
   return {
     start: { $lt: end },
@@ -39,19 +37,11 @@ function overlapping(start: Date, end: Date, ignoreDutyId?: Types.ObjectId) {
   };
 }
 
-/**
- * Integrity under concurrency, without transactions (the local MongoDB is standalone).
- *
- * Every duty holds a window in its unit's `busy` array. A window is only ever added by ONE
- * conditional update that matches the unit only if no other window overlaps, and pushes the new
- * one in the same statement. MongoDB applies filter + update to a single document atomically, so
- * of two concurrent requests for overlapping windows on the same unit, exactly one matches.
- * Create and edit both go through that reservation; nothing reads, checks and then writes.
- *
- * Failure mode: a crash between reserving a window and writing the duty leaves a window without
- * a duty. That blocks the slot (safe side: it can never allow an overlap) and is the trade-off of
- * not using transactions.
- */
+// No overlap under concurrency, without transactions (standalone MongoDB): each duty holds a window
+// in its unit's `busy`, added by ONE conditional update that matches only if nothing overlaps.
+// Filter + update on one document is atomic, so of two overlapping requests exactly one wins.
+// Never replace it with read, check, then write.
+// Trade-off: a crash between reserving and saving leaves a window with no duty (blocks, never overlaps).
 @Injectable()
 export class DutiesService {
   constructor(
@@ -75,12 +65,8 @@ export class DutiesService {
     return duties.map(toResponse);
   }
 
-  /**
-   * 1. Reserve the window on the unit. 2. Insert the duty. 3. Check the route and the unit again:
-   * either may have been deleted between the reservation and the insert (RoutesService.remove and
-   * UnitsService.remove with cascade do the mirror check). If anything fails, the duty and its
-   * window are undone.
-   */
+  // Reserve the window, save the duty, then re-check route and unit: either may have been deleted
+  // meanwhile (their deletes do the mirror check). On any failure the duty and window are undone.
   async create(input: DutyInput): Promise<DutyResponse> {
     const window = toWindow(input);
     await this.assertRouteExists(input.routeId);
@@ -105,14 +91,9 @@ export class DutiesService {
     return this.findOne(dutyId);
   }
 
-  /**
-   * Replaces a duty's route, unit and window, under the same rule as `create`:
-   * 1. Reserve the new window (on the new unit, if it changes), ignoring the duty's own windows.
-   * 2. Commit the duty only if it still holds the window read at the start. If another request
-   *    edited or deleted it meanwhile, nothing is committed and the new window is released.
-   * 3. Release the old window.
-   * Between 1 and 3 the duty briefly holds both windows, which only ever blocks more, never less.
-   */
+  // Same rule as create: reserve the new window (ignoring the duty's own), commit only if the duty
+  // still holds the window it had (else 409 DUTY_CHANGED), then free the old one. Holding both
+  // windows for a moment only ever blocks more, never less.
   async update(id: string, input: DutyInput): Promise<DutyResponse> {
     const current = await this.dutyModel.findById(id).lean();
     if (!current) {
@@ -199,7 +180,7 @@ export class DutiesService {
     await this.release(duty.unit, duty.windowId);
   }
 
-  /** The atomic step: pushes the window only if no other window on the unit overlaps it. */
+  // The atomic step: pushes the window only if no other window on the unit overlaps it.
   private async reserve(
     window: Window,
     dutyId: Types.ObjectId,
@@ -249,7 +230,7 @@ export class DutiesService {
     return toResponse(duty);
   }
 
-  /** The reservation matched nothing: either the unit doesn't exist, or a window overlaps. */
+  // The reservation matched nothing: either the unit doesn't exist, or a window overlaps.
   private async explainRejectedReservation(
     window: Window,
     dutyId: Types.ObjectId,

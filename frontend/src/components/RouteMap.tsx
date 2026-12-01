@@ -8,23 +8,16 @@ import { AdvancedMarker, APIProvider, Map, Pin, Polyline, useMap, type MapMouseE
 import { mapId, mapsApiKey as apiKey } from '@/config'
 
 type Props = {
-  /**
-   * The route's points in order. `null` is a point without valid coordinates yet (route form): it
-   * isn't drawn, but it keeps its place, so every marker shows the same number as in the list.
-   */
+  // The route's points in order. `null` is a point without valid coordinates yet (route form): it
+  // isn't drawn, but it keeps its place, so every marker shows the same number as in the list.
   points: (RoutePoint | null)[]
-  /** When set, clicking the map reports the clicked spot (route form). */
+  // When set, clicking the map reports the clicked spot (route form).
   onMapClick?: (point: RoutePoint) => void
   label: string
 }
 
-/**
- * The route's points, numbered in order and joined by a line. The line connects the points
- * directly: the brief defines a route as an ordered list of points, not a road path.
- *
- * The map can't be read by a screen reader, so every page that shows one also lists the points
- * as text.
- */
+// The route's points, numbered and joined by a straight line (a route is an ordered list of points,
+// not a road path). Pages that show it also list the points as text, for screen readers.
 export function RouteMap({ points, onMapClick, label }: Readonly<Props>) {
   if (!apiKey) {
     return (
@@ -87,7 +80,7 @@ export function RouteMap({ points, onMapClick, label }: Readonly<Props>) {
   )
 }
 
-/** Frames all points when the set of points first becomes available or its size changes. */
+// Frames all points when the set of points first becomes available or its size changes.
 function FitToPoints({ points }: Readonly<{ points: google.maps.LatLngLiteral[] }>) {
   const map = useMap()
   // Re-frame only when points are added or removed, not on every edit of a coordinate:

@@ -17,10 +17,8 @@ export type TestApp = {
   close: () => Promise<void>;
 };
 
-/**
- * Boots the real AppModule against its own throwaway database on the local MongoDB.
- * One database per test file: Vitest runs files in parallel.
- */
+// Boots the real AppModule against its own throwaway database on the local MongoDB.
+// One database per test file: Vitest runs files in parallel.
 export async function createTestApp(database: string): Promise<TestApp> {
   // Read when AppModule's ConfigModule loads, so set it before importing the module.
   process.env.MONGODB_URI = `mongodb://localhost:27017/${database}`;

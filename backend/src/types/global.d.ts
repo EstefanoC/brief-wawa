@@ -1,12 +1,9 @@
-// Types shared across the backend, available in every file without an import.
-//
-// Each one is inferred from the Zod schema that validates the request and documents it in
-// Swagger, so the schema stays the single source of truth: change the schema, the type follows.
-// This file must not have top-level imports or exports, or its types stop being global.
+// Backend types available without an import, inferred from the Zod schemas (single source of truth).
+// No top-level import/export here, or the types stop being global.
 
 type Infer<T> = import('zod').infer<T>;
 
-/** Validated environment variables. */
+// Validated environment variables.
 type Env = Infer<typeof import('@/config.js').envSchema>;
 
 type RouteInput = Infer<
@@ -29,7 +26,7 @@ type UnitResponse = Infer<
   typeof import('@units/units.schemas.js').unitResponseSchema
 >;
 
-/** Body to create a duty, and to edit one (PUT replaces route, unit and window). */
+// Body to create a duty, and to edit one (PUT replaces route, unit and window).
 type DutyInput = Infer<
   typeof import('@duties/duties.schemas.js').dutyInputSchema
 >;

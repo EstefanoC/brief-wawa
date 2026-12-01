@@ -6,27 +6,33 @@ import { useCallback, useEffect, useRef, useState, type SubmitEvent } from 'reac
 import { api, ApiError, errorMessage } from '@/api'
 
 // Components
-import { Icon } from '@components/Icon'
 import { RouteMap } from '@components/RouteMap'
 import { ErrorBox, Loading } from '@components/Feedback'
 import { Toast, type ToastMessage } from '@components/Toast'
+import { PointEditorItem } from '@components/PointEditorItem'
 
 // Hook
 import { useTitle } from '@/useTitle'
 
 // Utils
-import { loadLand } from '@/land'
+import { loadLand } from '@utils/land'
+import {
+  hasErrors,
+  isUnplaced,
+  noErrors,
+  parsePoint,
+  snapshot,
+  toDrafts,
+  toRouteInput,
+  validateRoute,
+  type PointDraft,
+  type RouteErrors,
+} from '@utils/route-draft'
 
 // Config
 import { mapsEnabled } from '@/config'
 
-// Inputs hold text so a half-typed coordinate ("-0.") isn't lost; it's parsed on submit.
-type PointDraft = { name: string; lat: string; lng: string }
-type Errors = { name?: string; points?: string; byPoint: Record<number, { lat?: string; lng?: string }> }
-
-const noErrors: Errors = { byPoint: {} }
-
-/** Create (`/routes/new`) or edit (`/routes/:id/edit`) a route: a name and an ordered list of points. */
+// Create (/routes/new) or edit (/routes/:id/edit) a route: a name and an ordered list of points.
 export function RouteForm() {
   const { id } = useParams()
   const editing = Boolean(id)
@@ -36,31 +42,30 @@ export function RouteForm() {
   const [name, setName] = useState('')
   const [points, setPoints] = useState<PointDraft[]>([])
   const [loaded, setLoaded] = useState(!editing)
-  const [errors, setErrors] = useState<Errors>(noErrors)
+  const [errors, setErrors] = useState<RouteErrors>(noErrors)
   const [serverError, setServerError] = useState('')
   const [saving, setSaving] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const [toast, setToast] = useState<ToastMessage | null>(null)
   const closeToast = useCallback(() => setToast(null), [])
   const listRef = useRef<HTMLOListElement>(null)
-  // What the form held when it opened, to tell whether there are unsaved changes.
+  // Content on load, to tell whether there are unsaved changes.
   const [saved, setSaved] = useState(snapshot('', []))
   const dirty = loaded && !saving && snapshot(name, points) !== saved
-  // The version this form loaded. Saving sends it back: if someone else saved the route in the
-  // meantime, the API answers 409 ROUTE_CHANGED instead of silently overwriting their changes.
+  // Version on load: saving sends it back, so a concurrent edit is a 409 ROUTE_CHANGED, not a silent overwrite.
   const [version, setVersion] = useState(0)
   const [stale, setStale] = useState(false)
 
   const loadRoute = useCallback((routeId: string) => {
     api.routes.get(routeId).then(
       (route) => {
+        const drafts = toDrafts(route.points)
         setServerError('')
         setStale(false)
-        const loadedPoints = route.points.map((p) => ({ name: p.name ?? '', lat: String(p.lat), lng: String(p.lng) }))
         setName(route.name)
-        setPoints(loadedPoints)
+        setPoints(drafts)
         setVersion(route.version)
-        setSaved(snapshot(route.name, loadedPoints))
+        setSaved(snapshot(route.name, drafts))
         setErrors(noErrors)
         setLoaded(true)
       },
@@ -72,8 +77,7 @@ export function RouteForm() {
     if (id) loadRoute(id)
   }, [id, loadRoute])
 
-  // Closing or reloading the tab with unsaved changes asks first. (Links inside the app don't:
-  // that needs React Router's data router, which this MVP doesn't use.)
+  // Closing or reloading the tab with unsaved changes asks first (in-app links don't: that needs a data router).
   useEffect(() => {
     if (!dirty) return
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
@@ -81,20 +85,19 @@ export function RouteForm() {
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
 
-  // null = not on the map yet (no valid coordinates). The map keeps each point's list number.
-  const parsed = points.map(parsePoint)
-  // The first point added with "Agregar punto" that still has no coordinates: the next map click
-  // places it, instead of adding yet another point.
-  const pending = points.findIndex(isUnplaced)
-
-  // Download the land data as the form opens, so the first click is checked without waiting.
+  // Load the land data with the form, so the first map click is checked without waiting.
   useEffect(() => {
     if (mapsEnabled) void loadLand()
   }, [])
 
+  // null = not on the map yet; the map keeps each point's list number.
+  const parsed = points.map(parsePoint)
+  // The next map click places this point instead of adding another one.
+  const pending = points.findIndex(isUnplaced)
+
   async function placeFromMap(point: RoutePoint) {
     const land = await loadLand()
-    // If the data couldn't load (land === null), the click goes through: never block the form.
+    // If the data couldn't load, the click goes through: never block the form.
     if (land && !land.isOnLand(point)) {
       setToast({
         id: Date.now(),
@@ -105,7 +108,7 @@ export function RouteForm() {
     setToast(null)
     const lat = String(point.lat)
     const lng = String(point.lng)
-    // Recomputed on the latest state: two quick clicks can't both place the same pending point.
+    // Recomputed on the latest state: two quick clicks can't place the same pending point.
     setPoints((current) => {
       const target = current.findIndex(isUnplaced)
       if (target === -1) return [...current, { name: '', lat, lng }]
@@ -114,16 +117,11 @@ export function RouteForm() {
     setAnnouncement(pending === -1 ? `Punto ${points.length + 1} agregado` : `Punto ${pending + 1} ubicado en el mapa`)
   }
 
-  function addPoint(point?: RoutePoint) {
-    setPoints((current) => [
-      ...current,
-      { name: '', lat: point ? String(point.lat) : '', lng: point ? String(point.lng) : '' },
-    ])
+  // Adds an empty point and focuses its first field.
+  function addPoint() {
+    setPoints((current) => [...current, { name: '', lat: '', lng: '' }])
     setAnnouncement(`Punto ${points.length + 1} agregado`)
-    if (!point) {
-      // Typing a point by hand: move the focus to its first field.
-      requestAnimationFrame(() => listRef.current?.querySelector<HTMLInputElement>('li:last-child input')?.focus())
-    }
+    requestAnimationFrame(() => listRef.current?.querySelector<HTMLInputElement>('li:last-child input')?.focus())
   }
 
   function updatePoint(index: number, field: keyof PointDraft, value: string) {
@@ -138,7 +136,7 @@ export function RouteForm() {
       return next
     })
     setAnnouncement(`Punto movido a la posición ${target + 1}`)
-    // Keep the focus on the same arrow button of the moved point.
+    // Keep the focus on the same arrow of the moved point.
     requestAnimationFrame(() =>
       listRef.current
         ?.querySelectorAll('li')
@@ -155,22 +153,15 @@ export function RouteForm() {
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setServerError('')
-    const found = validate(name, points)
+    const found = validateRoute(name, points)
     setErrors(found)
-    if (found.name || found.points || Object.keys(found.byPoint).length > 0) {
-      // Focus the first invalid field so keyboard and screen reader users land on the problem.
+    if (hasErrors(found)) {
+      // Focus the first invalid field.
       requestAnimationFrame(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
 
-    const input = {
-      name: name.trim(),
-      points: points.map((p) => ({
-        ...(p.name.trim() ? { name: p.name.trim() } : {}),
-        lat: Number(p.lat),
-        lng: Number(p.lng),
-      })),
-    }
+    const input = toRouteInput(name, points)
     setSaving(true)
     try {
       const route = id ? await api.routes.update(id, { ...input, version }) : await api.routes.create(input)
@@ -186,8 +177,8 @@ export function RouteForm() {
     return serverError ? <ErrorBox>{serverError}</ErrorBox> : <Loading what="la ruta" />
   }
 
-  // Rendered in two places and CSS shows one: under the map on desktop (sticky with it), at the
-  // end on mobile. The hidden copy is display:none, so the focus order always matches the layout.
+  // Rendered twice, CSS shows one: under the sticky map on desktop, at the end on mobile.
+  // The hidden copy is display:none, so the focus order always matches the layout.
   let submitLabel = editing ? 'Guardar cambios' : 'Crear ruta'
   if (saving) submitLabel = 'Guardando…'
   const actions = (
@@ -269,92 +260,19 @@ export function RouteForm() {
               <legend className="visually-hidden">Puntos, en orden de recorrido</legend>
               {points.length > 0 && (
                 <ol className="point-editor" ref={listRef}>
-                  {points.map((point, index) => {
-                    const n = index + 1
-                    const pointErrors = errors.byPoint[index] ?? {}
-                    return (
-                      <li
-                        key={index}
-                        className={
-                          index === pending ? 'point-editor__item point-editor__item--pending' : 'point-editor__item'
-                        }
-                      >
-                        <span className="badge" aria-hidden="true">
-                          {n}
-                        </span>
-                        <div className="point-editor__fields">
-                          <div className="field field--wide">
-                            <label htmlFor={`p${index}-name`}>Nombre del punto {n} (opcional)</label>
-                            <input
-                              id={`p${index}-name`}
-                              name={`points.${index}.name`}
-                              value={point.name}
-                              onChange={(e) => updatePoint(index, 'name', e.target.value)}
-                              autoComplete="off"
-                            />
-                          </div>
-                          {(['lat', 'lng'] as const).map((axis) => (
-                            <div className="field" key={axis}>
-                              <label htmlFor={`p${index}-${axis}`}>{axis === 'lat' ? 'Latitud' : 'Longitud'}</label>
-                              <input
-                                id={`p${index}-${axis}`}
-                                name={`points.${index}.${axis}`}
-                                value={point[axis]}
-                                onChange={(e) => updatePoint(index, axis, e.target.value)}
-                                inputMode="decimal"
-                                autoComplete="off"
-                                spellCheck={false}
-                                aria-invalid={pointErrors[axis] ? true : undefined}
-                                aria-describedby={pointErrors[axis] ? `p${index}-${axis}-error` : undefined}
-                              />
-                              {pointErrors[axis] && (
-                                <p id={`p${index}-${axis}-error`} className="field__error">
-                                  {pointErrors[axis]}
-                                </p>
-                              )}
-                            </div>
-                          ))}
-                          {index === pending && (
-                            <p className="field__help field--wide">
-                              {mapsEnabled
-                                ? 'Sin ubicar: haz clic en el mapa o escribe sus coordenadas.'
-                                : 'Sin ubicar: escribe sus coordenadas.'}
-                            </p>
-                          )}
-                        </div>
-                        <div className="point-editor__actions">
-                          <button
-                            type="button"
-                            className="button button--icon"
-                            data-move="-1"
-                            onClick={() => movePoint(index, -1)}
-                            disabled={index === 0}
-                            aria-label={`Subir punto ${n}`}
-                          >
-                            <Icon name="up" />
-                          </button>
-                          <button
-                            type="button"
-                            className="button button--icon"
-                            data-move="1"
-                            onClick={() => movePoint(index, 1)}
-                            disabled={index === points.length - 1}
-                            aria-label={`Bajar punto ${n}`}
-                          >
-                            <Icon name="down" />
-                          </button>
-                          <button
-                            type="button"
-                            className="button button--icon button--danger-text"
-                            onClick={() => removePoint(index)}
-                            aria-label={`Quitar punto ${n}`}
-                          >
-                            <Icon name="close" />
-                          </button>
-                        </div>
-                      </li>
-                    )
-                  })}
+                  {points.map((point, index) => (
+                    <PointEditorItem
+                      key={index}
+                      point={point}
+                      index={index}
+                      total={points.length}
+                      pending={index === pending}
+                      errors={errors.byPoint[index] ?? {}}
+                      onChange={(field, value) => updatePoint(index, field, value)}
+                      onMove={(delta) => movePoint(index, delta)}
+                      onRemove={() => removePoint(index)}
+                    />
+                  ))}
                 </ol>
               )}
               {errors.points && (
@@ -362,7 +280,7 @@ export function RouteForm() {
                   {errors.points}
                 </p>
               )}
-              <button type="button" className="button" onClick={() => addPoint()}>
+              <button type="button" className="button" onClick={addPoint}>
                 Agregar punto
               </button>
             </fieldset>
@@ -378,48 +296,4 @@ export function RouteForm() {
       <Toast toast={toast} onClose={closeToast} />
     </>
   )
-}
-
-/** A point added with «Agregar punto» that has no coordinates yet. */
-function isUnplaced(p: PointDraft): boolean {
-  return p.lat.trim() === '' && p.lng.trim() === ''
-}
-
-function parsePoint(p: PointDraft): RoutePoint | null {
-  const lat = Number(p.lat)
-  const lng = Number(p.lng)
-  if (p.lat.trim() === '' || p.lng.trim() === '' || !inRange(lat, 90) || !inRange(lng, 180)) return null
-  return { name: p.name.trim() || undefined, lat, lng }
-}
-
-function inRange(value: number, limit: number): boolean {
-  return Number.isFinite(value) && value >= -limit && value <= limit
-}
-
-// Same rules as the API; checked here so errors appear next to each field without a round trip.
-function validate(name: string, points: PointDraft[]): Errors {
-  const errors: Errors = { byPoint: {} }
-  if (!name.trim()) errors.name = 'Escribe un nombre para la ruta'
-  if (points.length < 2) errors.points = 'Una ruta necesita al menos 2 puntos'
-  if (points.length > 100) errors.points = 'Una ruta admite como máximo 100 puntos'
-  points.forEach((p, index) => {
-    const lat =
-      p.lat.trim() === ''
-        ? 'Falta la latitud'
-        : inRange(Number(p.lat), 90)
-          ? undefined
-          : 'Debe ser un número entre -90 y 90'
-    const lng =
-      p.lng.trim() === ''
-        ? 'Falta la longitud'
-        : inRange(Number(p.lng), 180)
-          ? undefined
-          : 'Debe ser un número entre -180 y 180'
-    if (lat || lng) errors.byPoint[index] = { lat, lng }
-  })
-  return errors
-}
-
-function snapshot(name: string, points: PointDraft[]): string {
-  return JSON.stringify({ name, points })
 }

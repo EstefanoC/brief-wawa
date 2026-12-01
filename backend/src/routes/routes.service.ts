@@ -9,6 +9,9 @@ import {
 // Libraries
 import type { Model, Types } from 'mongoose';
 
+// Common
+import { atVersion, changedConflict } from '@common/versioning.js';
+
 // Duties
 import { Duty } from '@duties/duty.schema.js';
 
@@ -42,17 +45,14 @@ export class RoutesService {
     return toResponse(route.toObject());
   }
 
-  /**
-   * Replaces name and points in ONE conditional statement: it only matches if the route is still
-   * at the version the client loaded, and bumps the version in the same write. Of two people
-   * saving at once, one commits and the other gets 409 instead of silently losing their changes.
-   */
+  // Replaces name and points in ONE conditional statement: it only matches if the route is still
+  // at the version the client loaded, and bumps the version in the same write. Of two people
+  // saving at once, one commits and the other gets 409 instead of silently losing their changes.
   async update(id: string, input: RouteUpdateInput): Promise<RouteResponse> {
     const { version, name, points } = input;
     const route = await this.routeModel
       .findOneAndUpdate(
-        // Routes stored before `version` existed have no field: they count as version 0.
-        { _id: id, version: version === 0 ? { $in: [0, null] } : version },
+        { _id: id, version: atVersion(version) },
         { $set: { name, points }, $inc: { version: 1 } },
         { returnDocument: 'after', runValidators: true },
       )
@@ -60,23 +60,13 @@ export class RoutesService {
     if (route) return toResponse(route);
 
     if (await this.routeModel.exists({ _id: id })) {
-      throw new ConflictException({
-        statusCode: 409,
-        error: 'Conflict',
-        errorCode: 'ROUTE_CHANGED',
-        message:
-          'Otra persona modificó esta ruta mientras la editabas. Carga la versión actual y vuelve a aplicar tus cambios',
-      });
+      throw changedConflict('ROUTE_CHANGED', 'esta ruta');
     }
     notFound();
   }
 
-  /**
-   * A route with duties is not deleted: the duties would point to nothing. Without transactions,
-   * "check, then delete" leaves a gap where a duty can be assigned in between, so it is checked
-   * again after deleting: if a duty slipped in, the route is put back and the delete is refused.
-   * Assigning a duty does the mirror check (DutiesService), so one of the two always notices.
-   */
+  // A route with duties isn't deleted. "Check, then delete" leaves a gap, so it re-checks after
+  // deleting and puts the route back if a duty slipped in; DutiesService does the mirror check.
   async remove(id: string): Promise<void> {
     await this.assertNoDuties(id);
     const deleted = await this.routeModel.findOneAndDelete({ _id: id }).lean();

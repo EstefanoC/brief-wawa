@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 
 // Utils
-import { formatDateTime, formatTime, formatWindow, fromLocalInput, toLocalInput } from '@/format'
+import { formatDateTime, formatTime, formatWindow, fromLocalInput, toLocalInput } from '@utils/format'
 
 // Local times (no "Z"), so the tests read the same in any time zone.
 const at = (hour: number, minute = 0, day = 5) => new Date(2026, 11, day, hour, minute).toISOString()

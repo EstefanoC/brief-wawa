@@ -9,6 +9,9 @@ import {
 // Libraries
 import type { Model, Types } from 'mongoose';
 
+// Common
+import { atVersion, changedConflict } from '@common/versioning.js';
+
 // Duties
 import { Duty } from '@duties/duty.schema.js';
 
@@ -40,28 +43,19 @@ export class UnitsService {
     return units.map(toUnitResponse);
   }
 
-  /** A duplicate code is a 409, answered by DuplicateKeyFilter from the unique index. */
+  // A duplicate code is a 409, answered by DuplicateKeyFilter from the unique index.
   async create(input: CreateUnitInput): Promise<UnitResponse> {
     const unit = await this.unitModel.create(input);
     return toUnitResponse(unit);
   }
 
-  /**
-   * Replaces code and name in ONE conditional statement: it only matches if the unit is still at
-   * the version the client loaded, and bumps the version in the same write. It never touches the
-   * busy windows, so duties and the overlap rule are unaffected. A code already used by another
-   * unit is a 409 from the unique index (DuplicateKeyFilter).
-   */
+  // Replaces code and name at the loaded version (see versioning.ts); never touches `busy`.
+  // A code used by another unit is a 409 from the unique index (DuplicateKeyFilter).
   async update(id: string, input: UpdateUnitInput): Promise<UnitResponse> {
     const { version, code, name } = input;
     const unit = await this.unitModel
       .findOneAndUpdate(
-        // Units stored before `version` existed have no field: they count as version 0.
-        {
-          _id: id,
-          deleting: { $ne: true },
-          version: version === 0 ? { $in: [0, null] } : version,
-        },
+        { _id: id, deleting: { $ne: true }, version: atVersion(version) },
         {
           $set: { code, ...(name ? { name } : {}) },
           ...(name ? {} : { $unset: { name: 1 } }),
@@ -77,25 +71,14 @@ export class UnitsService {
     if (unit) return toUnitResponse(unit);
 
     if (await this.unitModel.exists({ _id: id })) {
-      throw new ConflictException({
-        statusCode: 409,
-        error: 'Conflict',
-        errorCode: 'UNIT_CHANGED',
-        message:
-          'Otra persona modificó esta unidad mientras la editabas. Carga la versión actual y vuelve a aplicar tus cambios',
-      });
+      throw changedConflict('UNIT_CHANGED', 'esta unidad');
     }
     notFound();
   }
 
-  /**
-   * Without `cascade`: deletes the unit only if it has no duties, in ONE atomic statement. Every
-   * duty reserves its window on the unit BEFORE the duty is saved (DutiesService), so an empty
-   * `busy` means no duty, not even one being assigned right now. If it has duties, nothing is
-   * deleted and the 409 says how many and what deleting would do, so the client can ask first.
-   *
-   * With `cascade` (the user confirmed): deletes the unit AND its duties, freeing their windows.
-   */
+  // Without cascade: one atomic delete if `busy` is empty. Duties reserve their window before being
+  // saved, so empty means no duty, not even one being assigned now. Otherwise a 409 with the count
+  // and a warning for the user. With cascade (user confirmed): the unit and its duties go.
   async remove(id: string, cascade: boolean): Promise<void> {
     if (cascade) return this.removeWithDuties(id);
 
@@ -123,14 +106,9 @@ export class UnitsService {
     });
   }
 
-  /**
-   * Without transactions, in an order that never leaves a duty without its unit:
-   * 1. Mark the unit `deleting` (atomic): from here it takes no new reservations.
-   * 2. Delete its duties. 3. Delete the unit. 4. Delete its duties again: one whose reservation
-   *    landed before step 1 may have been saved after step 2.
-   * DutiesService re-checks the unit after saving a duty and undoes it if the unit is gone or
-   * being deleted, so a duty saved after step 4 removes itself.
-   */
+  // Order that never leaves an orphan duty: mark `deleting` (no new reservations), delete duties,
+  // delete the unit, delete duties again (one reserved earlier may have been saved meanwhile).
+  // A duty saved later removes itself: DutiesService re-checks its unit after saving.
   private async removeWithDuties(id: string): Promise<void> {
     const marked = await this.unitModel.updateOne(
       { _id: id },

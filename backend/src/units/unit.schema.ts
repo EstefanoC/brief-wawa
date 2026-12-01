@@ -4,7 +4,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 // Libraries
 import { SchemaTypes, Types } from 'mongoose';
 
-/** A time window this unit is committed to, copied from one of its duties. */
+// A time window this unit is committed to, copied from one of its duties.
 @Schema({ _id: false })
 export class BusyWindow {
   // Identifies this reservation. The duty stores the id of its current window, so an edit can

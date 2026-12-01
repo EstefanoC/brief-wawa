@@ -1,7 +1,7 @@
 // React
 import type { ReactNode } from 'react'
 
-/** Error shown next to what failed. role="alert" makes screen readers announce it right away. */
+// Error shown next to what failed. role="alert" makes screen readers announce it right away.
 export function ErrorBox({ children }: Readonly<{ children: ReactNode }>) {
   // Check if children is empty
   if (!children) return null

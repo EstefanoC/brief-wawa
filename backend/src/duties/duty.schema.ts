@@ -4,7 +4,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 // Libraries
 import { SchemaTypes, Types } from 'mongoose';
 
-/** A route driven by a unit during [start, end). The end is stored explicitly, as the brief requires. */
+// A route driven by a unit during [start, end). The end is stored explicitly, as the brief requires.
 @Schema({ timestamps: true, versionKey: false })
 export class Duty {
   @Prop({ type: SchemaTypes.ObjectId, ref: 'Route', required: true })

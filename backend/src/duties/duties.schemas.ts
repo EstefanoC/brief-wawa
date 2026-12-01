@@ -10,7 +10,7 @@ import { unitResponseSchema } from '@units/units.schemas.js';
 // ISO 8601 with an explicit offset (`Z` or `-05:00`): an hour without a zone is ambiguous.
 const instant = z.iso.datetime({ offset: true });
 
-/** Body to create a duty, and to edit one (PUT replaces route, unit and window). */
+// Body to create a duty, and to edit one (PUT replaces route, unit and window).
 export const dutyInputSchema = z
   .object({ routeId: objectId, unitId: objectId, start: instant, end: instant })
   .refine((duty) => Date.parse(duty.end) > Date.parse(duty.start), {

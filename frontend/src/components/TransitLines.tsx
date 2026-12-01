@@ -1,7 +1,5 @@
-// Decorative background: two bus-line style tracks (90° turns) across the whole window, fixed
-// behind everything. Coordinates are percentages of the window, so the tracks stretch to any
-// size and their horizontal and vertical segments stay straight. Purely decorative: hidden from
-// assistive tech, and opaque surfaces (header, cards, footer) sit on top of it.
+// Decorative background: two bus-line tracks (90° turns) fixed behind everything. Coordinates are %
+// of the window, so they stretch to any size and stay straight. Hidden from assistive tech.
 
 // % of the window, or a fixed length such as '80px' where a spot must not depend on the height.
 type Point = [x: number, y: number | string]

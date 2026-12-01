@@ -17,7 +17,7 @@ z.config(z.locales.es());
 // instead of the 400 the request deserves.
 export const objectId = z.string().regex(/^[0-9a-f]{24}$/, 'Id inválido');
 
-/** OpenAPI schema of a response, from the same Zod schema that types it. */
+// OpenAPI schema of a response, from the same Zod schema that types it.
 export function openApi(schema: z.ZodType): SchemaObject {
   return z.toJSONSchema(schema, {
     target: 'openapi-3.0',

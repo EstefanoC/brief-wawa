@@ -1,16 +1,12 @@
-// Tells land from sea for a map click, offline and free: no request to Google or anyone else.
-// Data: Natural Earth 1:50m land (public domain), built by scripts/build-land.mjs.
-//
-// It knows sea from land, not whether a road is nearby: that needs a paid service (Roads API).
+// Land or sea for a map click, offline and free (no request to anyone). Data: Natural Earth 1:50m
+// land, public domain, built by scripts/build-land.mjs. Can't tell whether a road is nearby.
 
-/** Rings as flat [lng, lat, lng, lat, …]; the first ring is the outline, the rest are holes. */
+// Rings as flat [lng, lat, lng, lat, …]; the first ring is the outline, the rest are holes.
 export type LandPolygon = number[][]
 
-/**
- * Clicks this close to the coast count as land. The 1:50m coastline is only accurate to a few
- * hundred metres, and rejecting a real stop at a port or a seafront is worse than accepting a
- * click a little offshore.
- */
+// Clicks this close to the coast count as land. The 1:50m coastline is only accurate to a few
+// hundred metres, and rejecting a real stop at a port or a seafront is worse than accepting a
+// click a little offshore.
 export const COAST_TOLERANCE_KM = 2
 
 const KM_PER_DEGREE = 111.32
@@ -56,7 +52,7 @@ export function createLandIndex(polygons: LandPolygon[], toleranceKm = COAST_TOL
   }
 }
 
-/** Ray casting: count how many edges a ray going east from the point crosses. */
+// Ray casting: count how many edges a ray going east from the point crosses.
 function insideRing(ring: number[], lng: number, lat: number): boolean {
   let inside = false
   for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
@@ -69,7 +65,7 @@ function insideRing(ring: number[], lng: number, lat: number): boolean {
   return inside
 }
 
-/** Shortest distance from the point to the ring's edges, in km (flat projection: fine at this scale). */
+// Shortest distance from the point to the ring's edges, in km (flat projection: fine at this scale).
 function distanceToRingKm(ring: number[], lng: number, lat: number): number {
   const kx = KM_PER_DEGREE * Math.cos((lat * Math.PI) / 180)
   const ky = KM_PER_DEGREE
@@ -89,10 +85,8 @@ function distanceToRingKm(ring: number[], lng: number, lat: number): number {
 
 let loading: Promise<LandIndex | null> | undefined
 
-/**
- * Downloads and indexes the land data once (~320 KB compressed). If it can't be loaded, returns
- * null and the caller lets the click through: a missing file must never block creating routes.
- */
+// Downloads and indexes the land data once (~320 KB compressed). If it can't be loaded, returns
+// null and the caller lets the click through: a missing file must never block creating routes.
 export function loadLand(): Promise<LandIndex | null> {
   loading ??= fetch('/data/land.json')
     .then((r) => (r.ok ? (r.json() as Promise<LandPolygon[]>) : Promise.reject(new Error(String(r.status)))))

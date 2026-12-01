@@ -13,11 +13,9 @@ import { useTitle } from '@/useTitle'
 
 const byCode = (a: Unit, b: Unit) => a.code.localeCompare(b.code)
 
-/**
- * Units (vehicles): create, list, edit and delete. Editing loads the unit into the same form.
- * Deleting asks first; if the unit has duties, the API answers with a warning (how many, and that
- * their schedules will be freed) that the user must confirm before the unit and its duties go.
- */
+// Units (vehicles): create, list, edit and delete. Editing loads the unit into the same form.
+// Deleting asks first; if the unit has duties, the API answers with a warning (how many, and that
+// their schedules will be freed) that the user must confirm before the unit and its duties go.
 export function Units() {
   useTitle('Unidades')
   const [units, setUnits] = useState<Unit[]>()
@@ -55,7 +53,7 @@ export function Units() {
     })
   }
 
-  /** After a 409 UNIT_CHANGED: reload the list and the unit's current values into the form. */
+  // After a 409 UNIT_CHANGED: reload the list and the unit's current values into the form.
   async function reloadEditing() {
     if (!editing) return
     try {

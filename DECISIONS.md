@@ -14,6 +14,7 @@ Decisiones importantes del proyecto: qué propuso o hizo la IA (Claude Code), qu
 
 - **Husky en cada commit:** decidí usar Husky para evitar errores antes de que lleguen al repositorio. Cada commit valida el mensaje con commitlint (Conventional Commits), aplica Prettier a los archivos modificados y, en el proyecto que toca, exige lint sin ningún warning y un build correcto.
 - **Imports normalizados:** la IA escribía rutas relativas (`../components/Icon`) sin un orden fijo. Decidí normalizarlas todas con alias (`@components/Icon`), agrupadas con un comentario por origen y ordenadas de la línea más corta a la más larga, en el frontend y en el backend, para que cualquier archivo se lea igual.
+- **Código simplificado:** las páginas más grandes mezclaban interfaz, validación y conversión de datos, y el backend repetía la lógica de versiones. Le sugerí a la IA simplificar el código para mejorar el rendimiento: la lógica pura pasó a `utils/` con sus pruebas, los bloques grandes de interfaz a componentes propios, lo repetido del backend a `common/`, y los comentarios a `//` breves en inglés.
 
 ## Integridad de los duties
 

@@ -12,7 +12,7 @@ import { ErrorBox, Loading } from '@components/Feedback'
 import { useTitle } from '@/useTitle'
 
 // Utils
-import { formatDateTime } from '@/format'
+import { formatDateTime } from '@utils/format'
 
 export function RoutesList() {
   useTitle('Rutas')
