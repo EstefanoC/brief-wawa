@@ -26,4 +26,5 @@ Decisiones importantes del proyecto: qué propuso o hizo la IA (Claude Code), qu
 
 - **Construir y luego auditar:** acepté que la IA construya la interfaz en una pasada y la audite (accesibilidad, contraste, responsive) en otra, para que no sea la misma pasada la que la da por buena.
 - **Accesibilidad del mapa:** acepté mostrar los puntos también como lista en texto, reordenarlos con botones ↑/↓ y explicar el motivo de cada conflicto de horario, porque el mapa no se puede usar con lector de pantalla ni con teclado.
+- **Horas siempre en a. m. / p. m.:** la interfaz mostraba algunas horas en formato de 24 h ("15:30") y otras con a. m. / p. m. Le sugerí a la IA normalizarlas para mejorar la experiencia: ahora todas pasan por una sola utilidad de formato con reloj de 12 horas ("3:30 p. m.").
 - **Validación de puntos simplificada al mar:** la IA propuso comprobar si cada clic cae cerca de una calle con las APIs de Google (Roads o Geocoding). Decidí no agregar tanta validación: no quiero que el mapa cobre nada, así que solo se rechazan los clics en el mar, comprobados sin conexión con datos públicos de Natural Earth.

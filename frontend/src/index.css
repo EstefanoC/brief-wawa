@@ -18,6 +18,8 @@
   --primary-soft: #f5f0fa; /* selected and hover fills; purple text on it 7.1:1 */
   --accent: #ffbc1f; /* brand yellow: accent only, see note above */
   --on-accent: #2a1440; /* text on yellow, 9.8:1 */
+  /* The brand yellow pushed toward orange: decorative only (background station dots). */
+  --accent-warm: color-mix(in oklab, var(--accent), #e8590c 45%);
   --danger: #b91c1c;
   --danger-soft: #fef2f2;
   --success: #15803d;
@@ -745,6 +747,39 @@ legend {
 }
 .unit-list li:last-child {
   border-bottom: 0;
+}
+
+/* Background decoration (TransitLines): two bus-line tracks across the whole window, fixed while
+   the page scrolls, behind every opaque surface (header, cards, footer). Where text sits right on
+   the page background, a track passes under it: kept at 35% so dark text stays well above 4.5:1. */
+.transit-lines {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+}
+.transit-lines__svg {
+  width: 100%;
+  height: 100%;
+}
+.transit-lines line {
+  stroke-width: 3;
+  stroke-opacity: 0.35;
+  stroke-linecap: round; /* separate segments meet as one continuous track at each 90° turn */
+}
+/* Track 1. Track 2 sets its own stroke: a gradient that fades out toward the right edge. */
+.transit-lines line:not([stroke]) {
+  stroke: var(--accent);
+}
+.transit-lines__station {
+  fill: var(--accent-warm);
+  fill-opacity: 0.28;
+}
+@media print, (forced-colors: active) {
+  .transit-lines {
+    display: none;
+  }
 }
 
 /* Keyboard focus scrolls elements clear of the fixed toast at the bottom (never hidden under it). */

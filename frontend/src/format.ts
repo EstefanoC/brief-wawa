@@ -1,16 +1,29 @@
-const dateTime = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short' })
-const timeOnly = new Intl.DateTimeFormat('es', { timeStyle: 'short' })
+// Dates and times shown in the UI. Times always use the 12-hour clock with a. m. / p. m.: Spanish
+// defaults to 24 h ("15:30"), while the native date-time inputs follow the user's system and
+// usually show a. m. / p. m. One clock everywhere avoids reading the same hour two ways.
 
+const LOCALE = 'es'
+const H12 = { hour12: true } as const
+
+const dateTime = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeStyle: 'short', ...H12 })
+const timeOnly = new Intl.DateTimeFormat(LOCALE, { timeStyle: 'short', ...H12 })
+
+/** "5 dic 2026, 3:30 p. m." */
 export function formatDateTime(iso: string): string {
   return dateTime.format(new Date(iso))
 }
 
-/** "5 dic 2026, 08:00 – 10:00", or both full dates when the window spans days. */
+/** "3:30 p. m." */
+export function formatTime(iso: string): string {
+  return timeOnly.format(new Date(iso))
+}
+
+/** "5 dic 2026, 8:00 a. m. – 10:00 a. m.", or both full dates when the window spans days. */
 export function formatWindow(startIso: string, endIso: string): string {
   const start = new Date(startIso)
   const end = new Date(endIso)
   const sameDay = start.toDateString() === end.toDateString()
-  return `${dateTime.format(start)} – ${sameDay ? timeOnly.format(end) : dateTime.format(end)}`
+  return `${formatDateTime(startIso)} – ${sameDay ? timeOnly.format(end) : dateTime.format(end)}`
 }
 
 /** ISO instant -> value for <input type="datetime-local"> in the user's time zone. */

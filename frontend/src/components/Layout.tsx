@@ -1,9 +1,13 @@
 // React
 import { NavLink, Outlet } from 'react-router'
 
+// Components
+import { TransitLines } from '@components/TransitLines'
+
 export function Layout() {
   return (
     <>
+      <TransitLines />
       <a className="skip-link" href="#main">
         Saltar al contenido
       </a>
@@ -37,7 +41,7 @@ export function Layout() {
       <footer className="footer">
         <div className="container footer__inner">
           <a href="https://github.com/EstefanoC" target="_blank" rel="noopener noreferrer" translate="no">
-            EstefanoC<span className="visually-hidden"> (perfil de GitHub, abre en otra pestaña)</span>
+            Creado por EstefanoC<span className="visually-hidden"> (perfil de GitHub, abre en otra pestaña)</span>
           </a>
         </div>
       </footer>
