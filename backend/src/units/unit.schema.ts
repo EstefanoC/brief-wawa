@@ -1,4 +1,7 @@
+// NestJS
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+
+// Libraries
 import { SchemaTypes, Types } from 'mongoose';
 
 /** A time window this unit is committed to, copied from one of its duties. */

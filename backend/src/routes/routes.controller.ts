@@ -1,3 +1,4 @@
+// NestJS
 import {
   Body,
   Controller,
@@ -17,14 +18,20 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+
+// Libraries
 import { z } from 'zod';
-import { objectId, openApi } from '../common/validation.js';
-import { RoutesService } from './routes.service.js';
+
+// Common
+import { objectId, openApi } from '@common/validation.js';
+
+// Routes
+import { RoutesService } from '@routes/routes.service.js';
 import {
   routeInputSchema,
   routeResponseSchema,
   routeUpdateSchema,
-} from './routes.schemas.js';
+} from '@routes/routes.schemas.js';
 
 @ApiTags('routes')
 @Controller('routes')

@@ -1,10 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
+// React
 import { Link, useNavigate, useParams } from 'react-router'
-import { api, ApiError, errorMessage } from '../api'
-import { ErrorBox, Loading } from '../components/Feedback'
-import { useTitle } from '../useTitle'
-import { RouteMap } from '../components/RouteMap'
-import { formatCoord, formatWindow, fromLocalInput, toLocalInput } from '../format'
+import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
+
+// API
+import { api, ApiError, errorMessage } from '@/api'
+
+// Components
+import { RouteMap } from '@components/RouteMap'
+import { ErrorBox, Loading } from '@components/Feedback'
+
+// Hook
+import { useTitle } from '@/useTitle'
+
+// Utils
+import { formatCoord, formatWindow, fromLocalInput, toLocalInput } from '@/format'
 
 /** Route detail: its points on the map and as a list, plus the duties assigned to it. */
 export function RouteDetail() {

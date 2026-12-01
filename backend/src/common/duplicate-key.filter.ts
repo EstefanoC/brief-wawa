@@ -1,5 +1,8 @@
-import { Catch, ConflictException, type ArgumentsHost } from '@nestjs/common';
+// NestJS
 import { BaseExceptionFilter } from '@nestjs/core';
+import { Catch, ConflictException, type ArgumentsHost } from '@nestjs/common';
+
+// Libraries
 import { mongo } from 'mongoose';
 
 const DUPLICATE_KEY = 11000;

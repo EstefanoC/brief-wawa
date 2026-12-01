@@ -1,6 +1,11 @@
+// Libraries
 import { z } from 'zod';
-import { objectId } from '../common/validation.js';
-import { unitResponseSchema } from '../units/units.schemas.js';
+
+// Common
+import { objectId } from '@common/validation.js';
+
+// Units
+import { unitResponseSchema } from '@units/units.schemas.js';
 
 // ISO 8601 with an explicit offset (`Z` or `-05:00`): an hour without a zone is ambiguous.
 const instant = z.iso.datetime({ offset: true });

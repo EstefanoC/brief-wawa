@@ -1,8 +1,11 @@
+// NestJS
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Unit, UnitSchema } from './unit.schema.js';
-import { UnitsController } from './units.controller.js';
-import { UnitsService } from './units.service.js';
+
+// Units
+import { UnitsService } from '@units/units.service.js';
+import { Unit, UnitSchema } from '@units/unit.schema.js';
+import { UnitsController } from '@units/units.controller.js';
 
 @Module({
   imports: [

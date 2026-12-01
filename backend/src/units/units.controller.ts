@@ -1,3 +1,4 @@
+// NestJS
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import {
   ApiConflictResponse,
@@ -6,10 +7,16 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+
+// Libraries
 import { z } from 'zod';
-import { openApi } from '../common/validation.js';
-import { UnitsService } from './units.service.js';
-import { createUnitSchema, unitResponseSchema } from './units.schemas.js';
+
+// Common
+import { openApi } from '@common/validation.js';
+
+// Units
+import { UnitsService } from '@units/units.service.js';
+import { createUnitSchema, unitResponseSchema } from '@units/units.schemas.js';
 
 @ApiTags('units')
 @Controller('units')

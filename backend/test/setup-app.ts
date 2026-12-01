@@ -1,9 +1,14 @@
-import type { INestApplication } from '@nestjs/common';
-import type { NestExpressApplication } from '@nestjs/platform-express';
+// NestJS
 import { Test } from '@nestjs/testing';
 import { getConnectionToken } from '@nestjs/mongoose';
+import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+
+// Libraries
 import type { Connection } from 'mongoose';
-import { configureApp } from '../src/app.setup.js';
+
+// App
+import { configureApp } from '@/app.setup.js';
 
 export type TestApp = {
   app: INestApplication;
@@ -19,7 +24,7 @@ export type TestApp = {
 export async function createTestApp(database: string): Promise<TestApp> {
   // Read when AppModule's ConfigModule loads, so set it before importing the module.
   process.env.MONGODB_URI = `mongodb://localhost:27017/${database}`;
-  const { AppModule } = await import('../src/app.module.js');
+  const { AppModule } = await import('@/app.module.js');
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],

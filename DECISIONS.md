@@ -13,6 +13,7 @@ Decisiones importantes del proyecto: qué propuso o hizo la IA (Claude Code), qu
 ## Calidad del código
 
 - **Husky en cada commit:** decidí usar Husky para evitar errores antes de que lleguen al repositorio. Cada commit valida el mensaje con commitlint (Conventional Commits), aplica Prettier a los archivos modificados y, en el proyecto que toca, exige lint sin ningún warning y un build correcto.
+- **Imports normalizados:** la IA escribía rutas relativas (`../components/Icon`) sin un orden fijo. Decidí normalizarlas todas con alias (`@components/Icon`), agrupadas con un comentario por origen y ordenadas de la línea más corta a la más larga, en el frontend y en el backend, para que cualquier archivo se lea igual.
 
 ## Integridad de los duties
 
@@ -25,3 +26,4 @@ Decisiones importantes del proyecto: qué propuso o hizo la IA (Claude Code), qu
 
 - **Construir y luego auditar:** acepté que la IA construya la interfaz en una pasada y la audite (accesibilidad, contraste, responsive) en otra, para que no sea la misma pasada la que la da por buena.
 - **Accesibilidad del mapa:** acepté mostrar los puntos también como lista en texto, reordenarlos con botones ↑/↓ y explicar el motivo de cada conflicto de horario, porque el mapa no se puede usar con lector de pantalla ni con teclado.
+- **Validación de puntos simplificada al mar:** la IA propuso comprobar si cada clic cae cerca de una calle con las APIs de Google (Roads o Geocoding). Decidí no agregar tanta validación: no quiero que el mapa cobre nada, así que solo se rechazan los clics en el mar, comprobados sin conexión con datos públicos de Natural Earth.

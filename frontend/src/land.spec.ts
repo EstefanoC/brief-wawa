@@ -1,7 +1,12 @@
+// Node
 import { readFileSync } from 'node:fs'
 import { performance } from 'node:perf_hooks'
+
+// Testing
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createLandIndex, loadLand, type LandPolygon } from './land'
+
+// Utils
+import { createLandIndex, loadLand, type LandPolygon } from '@/land'
 
 // The real data the app downloads. Fixture coordinates below are approximate test inputs only.
 const polygons: LandPolygon[] = JSON.parse(readFileSync(new URL('../public/data/land.json', import.meta.url), 'utf8'))

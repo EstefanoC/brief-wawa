@@ -18,6 +18,16 @@
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": false,
-    "types": ["vitest/globals", "node"]
+    "types": ["vitest/globals", "node"],
+    // Import aliases instead of ../ paths. `nest build` rewrites them to relative paths in dist/,
+    // and Vitest resolves them through `resolve.tsconfigPaths`.
+    "paths": {
+      "@/*": ["./src/*"],
+      "@common/*": ["./src/common/*"],
+      "@duties/*": ["./src/duties/*"],
+      "@routes/*": ["./src/routes/*"],
+      "@units/*": ["./src/units/*"],
+      "@test/*": ["./test/*"]
+    }
   }
 }

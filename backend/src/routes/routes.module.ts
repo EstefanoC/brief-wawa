@@ -1,9 +1,14 @@
+// NestJS
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Duty, DutySchema } from '../duties/duty.schema.js';
-import { RoutesController } from './routes.controller.js';
-import { RoutesService } from './routes.service.js';
-import { Route, RouteSchema } from './route.schema.js';
+
+// Duties
+import { Duty, DutySchema } from '@duties/duty.schema.js';
+
+// Routes
+import { RoutesService } from '@routes/routes.service.js';
+import { Route, RouteSchema } from '@routes/route.schema.js';
+import { RoutesController } from '@routes/routes.controller.js';
 
 @Module({
   imports: [

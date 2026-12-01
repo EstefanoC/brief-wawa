@@ -1,7 +1,14 @@
+// React
 import { useEffect, useState, type FormEvent } from 'react'
-import { api, errorMessage } from '../api'
-import { ErrorBox, Loading } from '../components/Feedback'
-import { useTitle } from '../useTitle'
+
+// API
+import { api, errorMessage } from '@/api'
+
+// Components
+import { ErrorBox, Loading } from '@components/Feedback'
+
+// Hook
+import { useTitle } from '@/useTitle'
 
 /** Units (vehicles). The brief doesn't ask to manage them, but a duty needs one: create and list only. */
 export function Units() {

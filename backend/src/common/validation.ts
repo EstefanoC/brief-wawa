@@ -1,4 +1,7 @@
+// NestJS
 import type { ApiOkResponse } from '@nestjs/swagger';
+
+// Libraries
 import { z } from 'zod';
 
 // @nestjs/swagger doesn't export SchemaObject; take it from the response options' `schema` field.

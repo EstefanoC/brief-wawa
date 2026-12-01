@@ -1,24 +1,24 @@
 // React
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 
 // API
-import { api, ApiError, errorMessage } from '../api'
+import { api, ApiError, errorMessage } from '@/api'
 
 // Components
-import { Icon } from '../components/Icon'
-import { RouteMap } from '../components/RouteMap'
-import { ErrorBox, Loading } from '../components/Feedback'
-import { Toast, type ToastMessage } from '../components/Toast'
-
-// Land / sea check for map clicks
-import { loadLand } from '../land'
+import { Icon } from '@components/Icon'
+import { RouteMap } from '@components/RouteMap'
+import { ErrorBox, Loading } from '@components/Feedback'
+import { Toast, type ToastMessage } from '@components/Toast'
 
 // Hook
-import { useTitle } from '../useTitle'
+import { useTitle } from '@/useTitle'
+
+// Utils
+import { loadLand } from '@/land'
 
 // Config
-import { mapsEnabled } from '../config'
+import { mapsEnabled } from '@/config'
 
 // Inputs hold text so a half-typed coordinate ("-0.") isn't lost; it's parsed on submit.
 type PointDraft = { name: string; lat: string; lng: string }

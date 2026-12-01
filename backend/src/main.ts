@@ -1,9 +1,12 @@
-import { ConfigService } from '@nestjs/config';
+// NestJS
 import { NestFactory } from '@nestjs/core';
-import type { NestExpressApplication } from '@nestjs/platform-express';
+import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { AppModule } from './app.module.js';
-import { configureApp } from './app.setup.js';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+
+// App
+import { AppModule } from '@/app.module.js';
+import { configureApp } from '@/app.setup.js';
 
 const app = await NestFactory.create<NestExpressApplication>(AppModule);
 // The frontend calls /api through Vite's dev proxy: same origin, so no CORS to configure.

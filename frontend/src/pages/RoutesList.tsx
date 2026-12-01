@@ -1,9 +1,18 @@
-import { useEffect, useState } from 'react'
+// React
 import { Link } from 'react-router'
-import { api, errorMessage } from '../api'
-import { ErrorBox, Loading } from '../components/Feedback'
-import { useTitle } from '../useTitle'
-import { formatDateTime } from '../format'
+import { useEffect, useState } from 'react'
+
+// API
+import { api, errorMessage } from '@/api'
+
+// Components
+import { ErrorBox, Loading } from '@components/Feedback'
+
+// Hook
+import { useTitle } from '@/useTitle'
+
+// Utils
+import { formatDateTime } from '@/format'
 
 export function RoutesList() {
   useTitle('Rutas')

@@ -1,12 +1,19 @@
+// NestJS
+import { InjectModel } from '@nestjs/mongoose';
 import {
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
+
+// Libraries
 import type { Model, Types } from 'mongoose';
-import { Duty } from '../duties/duty.schema.js';
-import { Route } from './route.schema.js';
+
+// Duties
+import { Duty } from '@duties/duty.schema.js';
+
+// Routes
+import { Route } from '@routes/route.schema.js';
 
 type RouteRecord = Route & { _id: Types.ObjectId };
 

@@ -1,6 +1,11 @@
-import { AdvancedMarker, APIProvider, Map, Pin, Polyline, useMap, type MapMouseEvent } from '@vis.gl/react-google-maps'
+// React
 import { useEffect, useRef } from 'react'
-import { mapId, mapsApiKey as apiKey } from '../config'
+
+// Libraries
+import { AdvancedMarker, APIProvider, Map, Pin, Polyline, useMap, type MapMouseEvent } from '@vis.gl/react-google-maps'
+
+// Config
+import { mapId, mapsApiKey as apiKey } from '@/config'
 
 type Props = {
   /**

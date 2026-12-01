@@ -7,6 +7,8 @@ const api = process.env.API_URL ?? 'http://localhost:3000'
 
 export default defineConfig({
   plugins: [react()],
+  // Import aliases (@/…, @components/…, @pages/…) come from tsconfig.app.json's "paths".
+  resolve: { tsconfigPaths: true },
   server: {
     proxy: {
       '/api': api,

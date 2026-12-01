@@ -1,13 +1,20 @@
+// React
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
-import { Layout } from './components/Layout'
-import { NotFound } from './pages/NotFound'
-import { RouteDetail } from './pages/RouteDetail'
-import { RouteForm } from './pages/RouteForm'
-import { RoutesList } from './pages/RoutesList'
-import { Units } from './pages/Units'
-import './index.css'
+
+// Components
+import { Layout } from '@components/Layout'
+
+// Pages
+import { Units } from '@pages/Units'
+import { NotFound } from '@pages/NotFound'
+import { RouteForm } from '@pages/RouteForm'
+import { RoutesList } from '@pages/RoutesList'
+import { RouteDetail } from '@pages/RouteDetail'
+
+// Styles
+import '@/index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

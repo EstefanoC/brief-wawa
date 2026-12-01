@@ -1,6 +1,11 @@
-import { Types } from 'mongoose';
+// Testing
 import request from 'supertest';
-import { createTestApp, type TestApp } from './setup-app.js';
+
+// Libraries
+import { Types } from 'mongoose';
+
+// Test helpers
+import { createTestApp, type TestApp } from '@test/setup-app.js';
 
 // Brief, task 1: create and edit routes. A route is an ordered list of geographic points,
 // each with a latitude, a longitude and an optional name.

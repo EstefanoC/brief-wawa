@@ -1,3 +1,4 @@
+// React
 import { NavLink, Outlet } from 'react-router'
 
 export function Layout() {
@@ -9,7 +10,7 @@ export function Layout() {
       <header className="topbar">
         <div className="container topbar__inner">
           <NavLink to="/" className="brand" translate="no">
-            WAWA <span>Planificación</span>
+            WAWA <span>EstefanoC</span>
           </NavLink>
           <nav aria-label="Principal">
             <ul className="nav">

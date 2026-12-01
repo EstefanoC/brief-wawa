@@ -1,3 +1,4 @@
+// NestJS
 import {
   Body,
   Controller,
@@ -19,14 +20,20 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+
+// Libraries
 import { z } from 'zod';
-import { objectId, openApi } from '../common/validation.js';
-import { DutiesService } from './duties.service.js';
+
+// Common
+import { objectId, openApi } from '@common/validation.js';
+
+// Duties
+import { DutiesService } from '@duties/duties.service.js';
 import {
   dutyInputSchema,
   dutyOverlapSchema,
   dutyResponseSchema,
-} from './duties.schemas.js';
+} from '@duties/duties.schemas.js';
 
 @ApiTags('duties')
 @Controller('duties')

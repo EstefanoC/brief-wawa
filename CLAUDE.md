@@ -11,6 +11,24 @@ MVP de planificación de transporte para una prueba técnica.
 - **Mapa sin costo:** solo Maps JavaScript API (mapa, marcadores y línea recta). Ninguna API de Google que cobre por solicitud (Routes, Roads, Geocoding, Places). Las comprobaciones se hacen sin red: por ejemplo, el clic en el mar se detecta con `frontend/src/land.ts` y los datos de Natural Earth (`frontend/public/data/land.json`, generado por `frontend/scripts/build-land.mjs`).
 - **Commits:** mensajes con Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`…), validados por commitlint. El hook `pre-commit` (Husky, en la raíz) aplica Prettier a los archivos en el commit y, en cada proyecto que el commit toca, corre `pnpm lint` (cero warnings) y `pnpm build`. Nunca usar `--no-verify`: si un hook falla, se corrige la causa. El `package.json` de la raíz solo tiene estas herramientas; las apps siguen en `backend/` y `frontend/`.
 - **Tipos globales:** los tipos e interfaces que se usan en más de un archivo van en `src/types/global.d.ts` (backend y frontend) y se usan sin `import`. Ese archivo no lleva `import`/`export` arriba del todo, porque si los tiene sus tipos dejan de ser globales. En el backend se derivan del esquema Zod con `Infer<typeof import('…').schema>`, nunca se reescriben a mano. Los tipos privados de un solo archivo (props de un componente, tipos auxiliares) se quedan en ese archivo. Las clases (`ApiError`, los esquemas de Mongoose) son valores y se importan normalmente.
+- **Imports:** nunca rutas relativas (`./`, `../`): siempre alias, en el frontend y en el backend.
+  - Frontend: `@/` (raíz de `src`), `@components/` y `@pages/`.
+  - Backend: `@/` (raíz de `src`), `@common/`, `@routes/`, `@units/`, `@duties/` y `@test/`.
+  - Los alias se definen en `paths` del `tsconfig` (en el frontend, `tsconfig.app.json`). Una carpeta nueva lleva su propio alias.
+  - Los imports van agrupados por origen, con un comentario por grupo. Orden de los grupos en el frontend: `// Node`, `// React`, `// Testing`, `// Libraries`, `// API`, `// Components`, `// Pages`, `// Hook`, `// Utils`, `// Config`, `// Styles`. En el backend: `// Setup`, `// Node`, `// NestJS`, `// Testing`, `// Libraries`, `// App`, `// Common`, `// Duties`, `// Routes`, `// Units`, `// Test helpers`.
+  - Dentro de cada grupo, de la línea más corta a la más larga.
+  - Ejemplo:
+
+    ```ts
+    // React
+    import { Link, useNavigate } from "react-router";
+    import { useCallback, useEffect, useState } from "react";
+
+    // Components
+    import { Icon } from "@components/Icon";
+    import { RouteMap } from "@components/RouteMap";
+    ```
+
 - **`DECISIONS.md`:** pide permiso antes de modificarlo. Solo decisiones importantes del proyecto, cada una en una línea: qué propuso o hizo la IA, qué decidí yo y por qué. Por ejemplo: «La IA usa npm, pero decidí usar pnpm por seguridad y mejor manejo de paquetes.» Sin detalles de implementación.
 
 ## Stack

@@ -1,7 +1,12 @@
+// NestJS
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+
+// Libraries
 import type { Model, Types } from 'mongoose';
-import { Unit } from './unit.schema.js';
+
+// Units
+import { Unit } from '@units/unit.schema.js';
 
 @Injectable()
 export class UnitsService {

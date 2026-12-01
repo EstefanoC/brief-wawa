@@ -1,13 +1,26 @@
-import './common/validation.js'; // sets Zod's Spanish messages before any schema runs
-import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+// Setup
+import '@common/validation.js'; // sets Zod's Spanish messages before any schema runs
+
+// NestJS
 import { MongooseModule } from '@nestjs/mongoose';
-import { DuplicateKeyFilter } from './common/duplicate-key.filter.js';
-import { envSchema } from './config.js';
-import { DutiesModule } from './duties/duties.module.js';
-import { RoutesModule } from './routes/routes.module.js';
-import { UnitsModule } from './units/units.module.js';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
+
+// App
+import { envSchema } from '@/config.js';
+
+// Common
+import { DuplicateKeyFilter } from '@common/duplicate-key.filter.js';
+
+// Duties
+import { DutiesModule } from '@duties/duties.module.js';
+
+// Routes
+import { RoutesModule } from '@routes/routes.module.js';
+
+// Units
+import { UnitsModule } from '@units/units.module.js';
 
 @Module({
   imports: [

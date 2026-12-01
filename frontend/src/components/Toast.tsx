@@ -1,5 +1,8 @@
+// React
 import { useEffect, useState } from 'react'
-import { Icon } from './Icon'
+
+// Components
+import { Icon } from '@components/Icon'
 
 export type ToastMessage = { id: number; text: string }
 

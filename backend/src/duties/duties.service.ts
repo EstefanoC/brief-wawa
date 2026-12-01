@@ -1,14 +1,23 @@
+// NestJS
+import { InjectModel } from '@nestjs/mongoose';
 import {
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
+
+// Libraries
 import { type Model, Types } from 'mongoose';
-import { Route } from '../routes/route.schema.js';
-import { Unit } from '../units/unit.schema.js';
-import { toUnitResponse } from '../units/units.service.js';
-import { Duty } from './duty.schema.js';
+
+// Duties
+import { Duty } from '@duties/duty.schema.js';
+
+// Routes
+import { Route } from '@routes/route.schema.js';
+
+// Units
+import { Unit } from '@units/unit.schema.js';
+import { toUnitResponse } from '@units/units.service.js';
 
 type PopulatedDuty = Omit<Duty, 'unit'> & {
   _id: Types.ObjectId;

@@ -1,10 +1,17 @@
+// NestJS
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Route, RouteSchema } from '../routes/route.schema.js';
-import { Unit, UnitSchema } from '../units/unit.schema.js';
-import { DutiesController } from './duties.controller.js';
-import { DutiesService } from './duties.service.js';
-import { Duty, DutySchema } from './duty.schema.js';
+
+// Duties
+import { DutiesService } from '@duties/duties.service.js';
+import { Duty, DutySchema } from '@duties/duty.schema.js';
+import { DutiesController } from '@duties/duties.controller.js';
+
+// Routes
+import { Route, RouteSchema } from '@routes/route.schema.js';
+
+// Units
+import { Unit, UnitSchema } from '@units/unit.schema.js';
 
 @Module({
   imports: [

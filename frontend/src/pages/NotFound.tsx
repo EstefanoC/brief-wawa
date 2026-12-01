@@ -1,5 +1,8 @@
+// React
 import { Link } from 'react-router'
-import { useTitle } from '../useTitle'
+
+// Hook
+import { useTitle } from '@/useTitle'
 
 export function NotFound() {
   useTitle('Página no encontrada')
