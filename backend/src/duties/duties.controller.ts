@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -24,7 +34,10 @@ export class DutiesController {
   constructor(private readonly duties: DutiesService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Lista duties en orden de inicio, opcionalmente de una ruta o de una unidad' })
+  @ApiOperation({
+    summary:
+      'Lista duties en orden de inicio, opcionalmente de una ruta o de una unidad',
+  })
   @ApiOkResponse({ schema: openApi(z.array(dutyResponseSchema)) })
   findAll(
     @Query('routeId', { schema: objectId.optional() }) routeId?: string,
@@ -41,9 +54,14 @@ export class DutiesController {
       'también ante solicitudes simultáneas. Ventanas contiguas (una termina 10:00, otra empieza 10:00) son válidas.',
   })
   @ApiCreatedResponse({ schema: openApi(dutyResponseSchema) })
-  @ApiBadRequestResponse({ description: 'Datos inválidos (p. ej. fin anterior al inicio)' })
+  @ApiBadRequestResponse({
+    description: 'Datos inválidos (p. ej. fin anterior al inicio)',
+  })
   @ApiNotFoundResponse({ description: 'La ruta o la unidad no existe' })
-  @ApiConflictResponse({ description: 'La unidad ya tiene un duty solapado', schema: openApi(dutyOverlapSchema) })
+  @ApiConflictResponse({
+    description: 'La unidad ya tiene un duty solapado',
+    schema: openApi(dutyOverlapSchema),
+  })
   create(@Body({ schema: dutyInputSchema }) body: DutyInput) {
     return this.duties.create(body);
   }
@@ -56,13 +74,21 @@ export class DutiesController {
       '(sí con la anterior del propio duty). Si otra solicitud editó el duty a la vez, responde 409 DUTY_CHANGED.',
   })
   @ApiOkResponse({ schema: openApi(dutyResponseSchema) })
-  @ApiBadRequestResponse({ description: 'Datos inválidos (p. ej. fin anterior al inicio)' })
-  @ApiNotFoundResponse({ description: 'El duty, la ruta o la unidad no existe' })
+  @ApiBadRequestResponse({
+    description: 'Datos inválidos (p. ej. fin anterior al inicio)',
+  })
+  @ApiNotFoundResponse({
+    description: 'El duty, la ruta o la unidad no existe',
+  })
   @ApiConflictResponse({
-    description: 'Solapamiento (DUTY_OVERLAP) o edición simultánea (DUTY_CHANGED)',
+    description:
+      'Solapamiento (DUTY_OVERLAP) o edición simultánea (DUTY_CHANGED)',
     schema: openApi(dutyOverlapSchema),
   })
-  update(@Param('id', { schema: objectId }) id: string, @Body({ schema: dutyInputSchema }) body: DutyInput) {
+  update(
+    @Param('id', { schema: objectId }) id: string,
+    @Body({ schema: dutyInputSchema }) body: DutyInput,
+  ) {
     return this.duties.update(id, body);
   }
 

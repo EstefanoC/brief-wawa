@@ -1,0 +1,9 @@
+# Generated or third-party files: never reformat them.
+**/node_modules/
+**/dist/
+**/coverage/
+pnpm-lock.yaml
+**/pnpm-lock.yaml
+**/skills-lock.json
+**/.claude/skills/
+*.pdf

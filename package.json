@@ -1,0 +1,20 @@
+{
+  "name": "wawa-brief",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.3.0",
+  "description": "Commit tooling only (Husky, commitlint, lint-staged, Prettier). The apps live in backend/ and frontend/.",
+  "scripts": {
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs,json,css,html,md,yml,yaml}": "prettier --write --ignore-unknown"
+  }
+}

@@ -34,9 +34,9 @@
   font-family:
     system-ui,
     -apple-system,
-    "Segoe UI",
+    'Segoe UI',
     Roboto,
-    "Helvetica Neue",
+    'Helvetica Neue',
     Arial,
     sans-serif;
   font-size: 16px;
@@ -98,7 +98,7 @@ a {
 }
 
 code {
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
   font-size: 0.9em;
   background: var(--border);
   padding: 0 4px;
@@ -188,7 +188,7 @@ main:focus {
 .nav a:hover {
   background: rgb(255 255 255 / 0.12);
 }
-.nav a[aria-current="page"] {
+.nav a[aria-current='page'] {
   background: rgb(255 255 255 / 0.12);
   box-shadow: inset 0 -3px 0 var(--accent);
 }
@@ -286,7 +286,7 @@ main:focus {
 }
 /* The whole card is clickable through the title link. */
 .card__title a::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   border-radius: var(--radius);
@@ -385,8 +385,8 @@ select {
   color: var(--fg);
   font: inherit;
 }
-input[aria-invalid="true"],
-select[aria-invalid="true"] {
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
   border: 2px solid var(--danger);
 }
 .field__error {
@@ -396,7 +396,7 @@ select[aria-invalid="true"] {
   margin: 0;
 }
 .field__error::before {
-  content: "⚠ ";
+  content: '⚠ ';
 }
 .field__help {
   color: var(--muted);

@@ -1,0 +1,17 @@
+# Runs before every commit; any failing step stops the commit.
+
+# 1. Prettier on the staged files only (lint-staged re-adds them to the commit).
+pnpm exec lint-staged
+
+# 2. Lint with zero warnings and a full build, only for the projects this commit touches.
+staged=$(git diff --cached --name-only)
+
+check() {
+  echo "▶ $1: lint (0 warnings)"
+  pnpm --dir "$1" lint || exit 1
+  echo "▶ $1: build"
+  pnpm --dir "$1" build || exit 1
+}
+
+if echo "$staged" | grep -q '^backend/'; then check backend; fi
+if echo "$staged" | grep -q '^frontend/'; then check frontend; fi

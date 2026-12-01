@@ -13,9 +13,12 @@ export class DuplicateKeyFilter extends BaseExceptionFilter {
     }
     const fields = Object.keys(error.keyValue ?? {});
     super.catch(
-      new ConflictException(`Ya existe un registro con ese ${fields.join(', ') || 'valor'}`, {
-        errorCode: 'DUPLICATE_KEY',
-      }),
+      new ConflictException(
+        `Ya existe un registro con ese ${fields.join(', ') || 'valor'}`,
+        {
+          errorCode: 'DUPLICATE_KEY',
+        },
+      ),
       host,
     );
   }

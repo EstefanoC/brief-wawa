@@ -5,7 +5,9 @@ import { Unit } from './unit.schema.js';
 
 @Injectable()
 export class UnitsService {
-  constructor(@InjectModel(Unit.name) private readonly unitModel: Model<Unit>) {}
+  constructor(
+    @InjectModel(Unit.name) private readonly unitModel: Model<Unit>,
+  ) {}
 
   async findAll(): Promise<UnitResponse[]> {
     const units = await this.unitModel
@@ -22,6 +24,14 @@ export class UnitsService {
   }
 }
 
-export function toUnitResponse(unit: { _id: Types.ObjectId; code: string; name?: string }): UnitResponse {
-  return { id: unit._id.toString(), code: unit.code, ...(unit.name ? { name: unit.name } : {}) };
+export function toUnitResponse(unit: {
+  _id: Types.ObjectId;
+  code: string;
+  name?: string;
+}): UnitResponse {
+  return {
+    id: unit._id.toString(),
+    code: unit.code,
+    ...(unit.name ? { name: unit.name } : {}),
+  };
 }

@@ -180,7 +180,10 @@ function DutiesSection({ route, duties, units, reload }: DutiesProps) {
               {duties.map((duty) => {
                 const inConflict = conflict?.dutyId === duty.id
                 return (
-                  <tr key={duty.id} className={inConflict ? 'is-conflict' : editing?.id === duty.id ? 'is-editing' : undefined}>
+                  <tr
+                    key={duty.id}
+                    className={inConflict ? 'is-conflict' : editing?.id === duty.id ? 'is-editing' : undefined}
+                  >
                     <td>
                       <strong translate="no">{duty.unit.code}</strong>
                       {duty.unit.name && <span className="muted small"> {duty.unit.name}</span>}
@@ -192,7 +195,11 @@ function DutiesSection({ route, duties, units, reload }: DutiesProps) {
                       <button type="button" className="button button--small" onClick={() => startEdit(duty)}>
                         Editar<span className="visually-hidden"> duty de {duty.unit.code}</span>
                       </button>
-                      <button type="button" className="button button--small button--danger-text" onClick={() => remove(duty)}>
+                      <button
+                        type="button"
+                        className="button button--small button--danger-text"
+                        onClick={() => remove(duty)}
+                      >
                         Eliminar<span className="visually-hidden"> duty de {duty.unit.code}</span>
                       </button>
                     </td>
@@ -243,7 +250,11 @@ function DutyForm({ formRef, routeId, units, duty, onCancel, onSaved, onConflict
     const found = {
       unit: unitId ? undefined : 'Elige una unidad',
       start: start ? undefined : 'Indica la hora de inicio',
-      end: !end ? 'Indica la hora de fin' : start && end <= start ? 'La hora de fin debe ser posterior a la de inicio' : undefined,
+      end: !end
+        ? 'Indica la hora de fin'
+        : start && end <= start
+          ? 'La hora de fin debe ser posterior a la de inicio'
+          : undefined,
     }
     setFieldErrors(found)
     if (found.unit || found.start || found.end) {
@@ -255,7 +266,9 @@ function DutyForm({ formRef, routeId, units, duty, onCancel, onSaved, onConflict
     setSaving(true)
     try {
       const result = duty ? await api.duties.update(duty.id, input) : await api.duties.create(input)
-      await onSaved(`Duty de ${result.unit.code} ${duty ? 'actualizado' : 'asignado'}: ${formatWindow(result.start, result.end)}`)
+      await onSaved(
+        `Duty de ${result.unit.code} ${duty ? 'actualizado' : 'asignado'}: ${formatWindow(result.start, result.end)}`,
+      )
       if (!duty) {
         setStart('')
         setEnd('')

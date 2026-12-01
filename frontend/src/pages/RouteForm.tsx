@@ -59,7 +59,10 @@ export function RouteForm() {
   const mapPoints = parsed.filter((p): p is RoutePoint => p !== null)
 
   function addPoint(point?: RoutePoint) {
-    setPoints((current) => [...current, { name: '', lat: point ? String(point.lat) : '', lng: point ? String(point.lng) : '' }])
+    setPoints((current) => [
+      ...current,
+      { name: '', lat: point ? String(point.lat) : '', lng: point ? String(point.lng) : '' },
+    ])
     setAnnouncement(`Punto ${points.length + 1} agregado`)
     if (!point) {
       // Typing a point by hand: move the focus to its first field.
@@ -106,7 +109,11 @@ export function RouteForm() {
 
     const input = {
       name: name.trim(),
-      points: points.map((p) => ({ ...(p.name.trim() ? { name: p.name.trim() } : {}), lat: Number(p.lat), lng: Number(p.lng) })),
+      points: points.map((p) => ({
+        ...(p.name.trim() ? { name: p.name.trim() } : {}),
+        lat: Number(p.lat),
+        lng: Number(p.lng),
+      })),
     }
     setSaving(true)
     try {
@@ -288,8 +295,18 @@ function validate(name: string, points: PointDraft[]): Errors {
   if (points.length < 2) errors.points = 'Una ruta necesita al menos 2 puntos'
   if (points.length > 100) errors.points = 'Una ruta admite como máximo 100 puntos'
   points.forEach((p, index) => {
-    const lat = p.lat.trim() === '' ? 'Falta la latitud' : inRange(Number(p.lat), 90) ? undefined : 'Debe ser un número entre -90 y 90'
-    const lng = p.lng.trim() === '' ? 'Falta la longitud' : inRange(Number(p.lng), 180) ? undefined : 'Debe ser un número entre -180 y 180'
+    const lat =
+      p.lat.trim() === ''
+        ? 'Falta la latitud'
+        : inRange(Number(p.lat), 90)
+          ? undefined
+          : 'Debe ser un número entre -90 y 90'
+    const lng =
+      p.lng.trim() === ''
+        ? 'Falta la longitud'
+        : inRange(Number(p.lng), 180)
+          ? undefined
+          : 'Debe ser un número entre -180 y 180'
     if (lat || lng) errors.byPoint[index] = { lat, lng }
   })
   return errors

@@ -76,7 +76,13 @@ export function Units() {
             </div>
             <div className="field">
               <label htmlFor="unit-name">Descripción (opcional)</label>
-              <input id="unit-name" name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+              <input
+                id="unit-name"
+                name="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="off"
+              />
             </div>
             <div className="actions">
               <button type="submit" className="button button--primary" disabled={saving}>

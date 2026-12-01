@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import {
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -41,10 +50,16 @@ export class RoutesController {
   }
 
   @Put(':id')
-  @ApiOperation({ summary: 'Edita una ruta: reemplaza el nombre y la lista ordenada de puntos' })
+  @ApiOperation({
+    summary:
+      'Edita una ruta: reemplaza el nombre y la lista ordenada de puntos',
+  })
   @ApiOkResponse({ schema: openApi(routeResponseSchema) })
   @ApiNotFoundResponse({ description: 'La ruta no existe' })
-  update(@Param('id', { schema: objectId }) id: string, @Body({ schema: routeInputSchema }) body: RouteInput) {
+  update(
+    @Param('id', { schema: objectId }) id: string,
+    @Body({ schema: routeInputSchema }) body: RouteInput,
+  ) {
     return this.routes.update(id, body);
   }
 
@@ -53,7 +68,9 @@ export class RoutesController {
   @ApiOperation({ summary: 'Elimina una ruta sin duties' })
   @ApiNoContentResponse({ description: 'Eliminada' })
   @ApiNotFoundResponse({ description: 'La ruta no existe' })
-  @ApiConflictResponse({ description: 'La ruta tiene duties asignados (ROUTE_HAS_DUTIES)' })
+  @ApiConflictResponse({
+    description: 'La ruta tiene duties asignados (ROUTE_HAS_DUTIES)',
+  })
   remove(@Param('id', { schema: objectId }) id: string) {
     return this.routes.remove(id);
   }

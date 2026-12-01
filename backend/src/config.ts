@@ -6,7 +6,9 @@ export const envSchema = z.object({
   // Not z.url(): a replica set URI lists several hosts, which isn't a valid URL.
   MONGODB_URI: z
     .string()
-    .regex(/^mongodb(\+srv)?:\/\/.+/, 'Expected a mongodb:// or mongodb+srv:// URI')
+    .regex(
+      /^mongodb(\+srv)?:\/\/.+/,
+      'Expected a mongodb:// or mongodb+srv:// URI',
+    )
     .default('mongodb://localhost:27017/wawa'),
 });
-

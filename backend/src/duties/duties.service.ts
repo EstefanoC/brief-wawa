@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { Route } from '../routes/route.schema.js';
@@ -19,7 +23,11 @@ type Window = { unitId: string; start: Date; end: Date };
  * edited, so moving a duty within its own slot isn't a conflict with itself.
  */
 function overlapping(start: Date, end: Date, ignoreDutyId?: Types.ObjectId) {
-  return { start: { $lt: end }, end: { $gt: start }, ...(ignoreDutyId ? { dutyId: { $ne: ignoreDutyId } } : {}) };
+  return {
+    start: { $lt: end },
+    end: { $gt: start },
+    ...(ignoreDutyId ? { dutyId: { $ne: ignoreDutyId } } : {}),
+  };
 }
 
 /**
@@ -43,7 +51,10 @@ export class DutiesService {
     @InjectModel(Route.name) private readonly routeModel: Model<Route>,
   ) {}
 
-  async findAll(filter: { routeId?: string; unitId?: string }): Promise<DutyResponse[]> {
+  async findAll(filter: {
+    routeId?: string;
+    unitId?: string;
+  }): Promise<DutyResponse[]> {
     const duties = await this.dutyModel
       .find({
         ...(filter.routeId ? { route: filter.routeId } : {}),
@@ -63,7 +74,13 @@ export class DutiesService {
     const dutyId = new Types.ObjectId();
     const windowId = await this.reserve(window, dutyId);
     try {
-      await this.dutyModel.create({ _id: dutyId, route: input.routeId, unit: input.unitId, ...dates(window), windowId });
+      await this.dutyModel.create({
+        _id: dutyId,
+        route: input.routeId,
+        unit: input.unitId,
+        ...dates(window),
+        windowId,
+      });
     } catch (error) {
       await this.release(window.unitId, windowId);
       throw error;
@@ -91,7 +108,14 @@ export class DutiesService {
     try {
       const committed = await this.dutyModel.updateOne(
         { _id: current._id, windowId: current.windowId },
-        { $set: { route: input.routeId, unit: input.unitId, ...dates(window), windowId } },
+        {
+          $set: {
+            route: input.routeId,
+            unit: input.unitId,
+            ...dates(window),
+            windowId,
+          },
+        },
       );
       if (committed.matchedCount === 0) {
         throw (await this.dutyModel.exists({ _id: current._id }))
@@ -99,7 +123,8 @@ export class DutiesService {
               statusCode: 409,
               error: 'Conflict',
               errorCode: 'DUTY_CHANGED',
-              message: 'Otra persona modificó este duty al mismo tiempo. Recarga y vuelve a intentarlo',
+              message:
+                'Otra persona modificó este duty al mismo tiempo. Recarga y vuelve a intentarlo',
             })
           : new NotFoundException('Duty no encontrado');
       }
@@ -123,10 +148,18 @@ export class DutiesService {
   }
 
   /** The atomic step: pushes the window only if no other window on the unit overlaps it. */
-  private async reserve(window: Window, dutyId: Types.ObjectId): Promise<Types.ObjectId> {
+  private async reserve(
+    window: Window,
+    dutyId: Types.ObjectId,
+  ): Promise<Types.ObjectId> {
     const windowId = new Types.ObjectId();
     const reservation = await this.unitModel.updateOne(
-      { _id: window.unitId, busy: { $not: { $elemMatch: overlapping(window.start, window.end, dutyId) } } },
+      {
+        _id: window.unitId,
+        busy: {
+          $not: { $elemMatch: overlapping(window.start, window.end, dutyId) },
+        },
+      },
       { $push: { busy: { windowId, dutyId, ...dates(window) } } },
     );
     if (reservation.matchedCount === 0) {
@@ -135,8 +168,14 @@ export class DutiesService {
     return windowId;
   }
 
-  private async release(unitId: string | Types.ObjectId, windowId: Types.ObjectId): Promise<void> {
-    await this.unitModel.updateOne({ _id: unitId }, { $pull: { busy: { windowId } } });
+  private async release(
+    unitId: string | Types.ObjectId,
+    windowId: Types.ObjectId,
+  ): Promise<void> {
+    await this.unitModel.updateOne(
+      { _id: unitId },
+      { $pull: { busy: { windowId } } },
+    );
   }
 
   private async assertRouteExists(routeId: string): Promise<void> {
@@ -146,7 +185,10 @@ export class DutiesService {
   }
 
   private async findOne(id: Types.ObjectId): Promise<DutyResponse> {
-    const duty = await this.dutyModel.findById(id).populate('unit', 'code name').lean<PopulatedDuty>();
+    const duty = await this.dutyModel
+      .findById(id)
+      .populate('unit', 'code name')
+      .lean<PopulatedDuty>();
     if (!duty) {
       throw new NotFoundException('Duty no encontrado');
     }
@@ -154,10 +196,22 @@ export class DutiesService {
   }
 
   /** The reservation matched nothing: either the unit doesn't exist, or a window overlaps. */
-  private async explainRejectedReservation(window: Window, dutyId: Types.ObjectId): Promise<never> {
+  private async explainRejectedReservation(
+    window: Window,
+    dutyId: Types.ObjectId,
+  ): Promise<never> {
     const unit = await this.unitModel
-      .findOne({ _id: window.unitId }, { code: 1, busy: { $elemMatch: overlapping(window.start, window.end, dutyId) } })
-      .lean<{ code: string; busy?: { dutyId: Types.ObjectId; start: Date; end: Date }[] }>();
+      .findOne(
+        { _id: window.unitId },
+        {
+          code: 1,
+          busy: { $elemMatch: overlapping(window.start, window.end, dutyId) },
+        },
+      )
+      .lean<{
+        code: string;
+        busy?: { dutyId: Types.ObjectId; start: Date; end: Date }[];
+      }>();
     if (!unit) {
       throw new NotFoundException('La unidad no existe');
     }
@@ -182,7 +236,11 @@ export class DutiesService {
 }
 
 function toWindow(input: DutyInput): Window {
-  return { unitId: input.unitId, start: new Date(input.start), end: new Date(input.end) };
+  return {
+    unitId: input.unitId,
+    start: new Date(input.start),
+    end: new Date(input.end),
+  };
 }
 
 function dates(window: Window) {

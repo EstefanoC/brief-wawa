@@ -10,11 +10,19 @@ app.enableShutdownHooks();
 
 const document = new DocumentBuilder()
   .setTitle('WAWA — Planificación de transporte')
-  .setDescription('Rutas, unidades y duties. Regla central: una unidad no puede tener dos duties solapados.')
+  .setDescription(
+    'Rutas, unidades y duties. Regla central: una unidad no puede tener dos duties solapados.',
+  )
   .setVersion('1.0')
   .build();
-SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, document));
+SwaggerModule.setup('docs', app, () =>
+  SwaggerModule.createDocument(app, document),
+);
 
-const port = app.get<ConfigService<Env, true>>(ConfigService).get('PORT', { infer: true });
+const port = app
+  .get<ConfigService<Env, true>>(ConfigService)
+  .get('PORT', { infer: true });
 await app.listen(port);
-console.log(`API en http://localhost:${port}/api · Swagger en http://localhost:${port}/docs`);
+console.log(
+  `API en http://localhost:${port}/api · Swagger en http://localhost:${port}/docs`,
+);

@@ -1,5 +1,6 @@
 {
-  "name": "frontend",
+  "name": "frontend WAWA Brief",
+  "author": "EstefanoC",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,7 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "preview": "vite preview"
   },
   "dependencies": {

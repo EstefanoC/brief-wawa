@@ -61,7 +61,12 @@ export function RouteMap({ points, onAddPoint, label }: Props) {
               position={{ lat: point.lat, lng: point.lng }}
               title={`${index + 1}. ${point.name ?? 'Punto sin nombre'}`}
             >
-              <Pin background={color.pin} borderColor={color.pinBorder} glyphColor={color.pinText} glyphText={String(index + 1)} />
+              <Pin
+                background={color.pin}
+                borderColor={color.pinBorder}
+                glyphColor={color.pinText}
+                glyphText={String(index + 1)}
+              />
             </AdvancedMarker>
           ))}
           <FitToPoints points={path} />

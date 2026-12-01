@@ -25,5 +25,11 @@ export const dutyOverlapSchema = z.object({
   statusCode: z.literal(409),
   errorCode: z.enum(['DUTY_OVERLAP', 'DUTY_CHANGED']),
   message: z.string(),
-  conflict: z.object({ dutyId: z.string(), start: z.iso.datetime(), end: z.iso.datetime() }).optional(),
+  conflict: z
+    .object({
+      dutyId: z.string(),
+      start: z.iso.datetime(),
+      end: z.iso.datetime(),
+    })
+    .optional(),
 });

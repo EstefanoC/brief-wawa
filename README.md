@@ -20,6 +20,22 @@
 
 > All `cd` and `pnpm` commands in this guide are the same on Windows (PowerShell or CMD), macOS and Linux. Run them from the repository root. Only the MongoDB service commands change per system (see "Start MongoDB").
 
+- Repository (commit hooks)
+
+Run once in the repository root. It installs Husky, commitlint, lint-staged and Prettier, and activates the git hooks:
+
+```bash
+  pnpm install
+```
+
+Every commit then:
+
+1. Checks the message follows [Conventional Commits](https://www.conventionalcommits.org) (`feat: …`, `fix: …`, `docs: …`).
+2. Formats the staged files with Prettier.
+3. Runs `pnpm lint` (zero warnings allowed) and `pnpm build` in each project the commit touches (`backend/`, `frontend/`).
+
+If any step fails, the commit is stopped.
+
 - Backend
 
 **1. remember create .env inside of ./backend/**

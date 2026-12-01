@@ -21,7 +21,9 @@ export const routeInputSchema = z.object({
 export const routeResponseSchema = z.object({
   id: z.string(),
   name: z.string(),
-  points: z.array(z.object({ name: z.string().optional(), lat: z.number(), lng: z.number() })),
+  points: z.array(
+    z.object({ name: z.string().optional(), lat: z.number(), lng: z.number() }),
+  ),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });
