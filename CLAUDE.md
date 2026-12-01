@@ -1,0 +1,27 @@
+# WAWA brief — reglas del proyecto
+
+MVP de planificación de transporte para una prueba técnica.
+
+## Reglas
+- **`Brief_Prueba_Tecnica.pdf` es la regla principal.** Toda tarea y toda decisión se contrasta con él. Si una tarea entra en conflicto con lo que pide el brief o se sale de lo explícito, avisa antes de hacerla.
+- **Prioridad:** primero el núcleo obligatorio (rutas, duties con la regla de no-solapamiento, vistas de lista y detalle con mapa, persistencia). Lo opcional va después, salvo Swagger, que se mantiene siempre.
+- **Simplicidad:** nada de infraestructura ni capas que el brief no pida (sin Docker, sin GraphQL, sin Prisma). Las mínimas dependencias necesarias.
+- **pnpm siempre**, en `backend/` y en `frontend/`: `pnpm install`, `pnpm add`, `pnpm <script>`, `pnpm dlx` en lugar de `npx`. Nunca npm ni yarn, ni sus lockfiles (`package-lock.json`, `yarn.lock`). pnpm solo deja usar lo declarado en `package.json`: si algo falla por un paquete que no se encuentra, decláralo en lugar de importarlo de forma indirecta. Los scripts de instalación de dependencias están bloqueados salvo los permitidos en `allowBuilds` (`pnpm-workspace.yaml`).
+- **Tipos globales:** los tipos e interfaces que se usan en más de un archivo van en `src/types/global.d.ts` (backend y frontend) y se usan sin `import`. Ese archivo no lleva `import`/`export` arriba del todo, porque si los tiene sus tipos dejan de ser globales. En el backend se derivan del esquema Zod con `Infer<typeof import('…').schema>`, nunca se reescriben a mano. Los tipos privados de un solo archivo (props de un componente, tipos auxiliares) se quedan en ese archivo. Las clases (`ApiError`, los esquemas de Mongoose) son valores y se importan normalmente.
+- **`DECISIONS.md`:** pide permiso antes de modificarlo. Solo decisiones importantes del proyecto, cada una en una línea: qué propuso o hizo la IA, qué decidí yo y por qué. Por ejemplo: «La IA usa npm, pero decidí usar pnpm por seguridad y mejor manejo de paquetes.» Sin detalles de implementación.
+
+## Stack
+TypeScript · NestJS + Mongoose (`backend/`) · React + Vite (`frontend/`) · MongoDB local standalone · Google Maps (`@vis.gl/react-google-maps`).
+
+- Backend: `pnpm start:dev` (API en `http://localhost:3000/api`, Swagger en `/docs`).
+- Frontend: `pnpm dev` (`http://localhost:5173`; el proxy de Vite envía `/api` y `/docs` al backend). La API key de Google Maps va en `frontend/.env` (ver `.env.example`), nunca en el código.
+
+## Regla de solapamiento (núcleo)
+Sin transacciones: el MongoDB local no es replica set. Cada `Unit` guarda sus ventanas ocupadas (`busy`). Para reservar una ventana se hace **un único `updateOne` condicional** que agrega la ventana solo si no se solapa con ninguna existente. Editar un duty pasa por la misma reserva (ignorando la ventana del propio duty) y solo confirma si el duty conserva la ventana que tenía al empezar (`windowId`). No reemplazar esto por "leer, comprobar y luego escribir": eso deja una ventana entre la lectura y la escritura en la que dos solicitudes simultáneas pasan las dos.
+
+## Skills
+Cada skill vive en la carpeta del área que la usa y se versiona en git:
+- `backend/.claude/skills`: `nestjs`, `nestjs-feature`, `nestjs-testing` (oficiales de NestJS), `mongodb`, `mongodb-schema-design`. Validación con Zod (`StandardSchemaValidationPipe`), también usada por Swagger.
+- `frontend/.claude/skills`: `google-maps-platform` (mapa), `ui-ux-pro-max` (construir la interfaz) y `web-design-guidelines` (auditarla).
+
+Las que vienen de `skills` CLI quedan registradas en el `skills-lock.json` de cada carpeta; se actualizan desde esa carpeta con `pnpm dlx skills`.

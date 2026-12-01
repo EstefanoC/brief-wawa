@@ -1,0 +1,4 @@
+# pnpm doesn't run dependencies' install scripts unless they're listed here.
+allowBuilds:
+  # Download telemetry pulled in by swagger-ui-dist; not needed to run anything.
+  '@scarf/scarf': false

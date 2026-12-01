@@ -1,0 +1,23 @@
+# Decisiones
+
+Decisiones importantes del proyecto: qué propuso o hizo la IA (Claude Code), qué decidí yo, donde lo corregi y por qué.
+
+## Stack
+
+- **Vite en lugar de Next.js:** la IA propuso React + Vite y lo acepté. El backend ya es NestJS, así que el servidor de Next.js sobraría.
+- **Google Maps en lugar de Leaflet:** la IA propuso Leaflet porque no necesita API key, pero elegí Google Maps porque el brief valora integrar un servicio de mapas real.
+- **pnpm en lugar de npm:** la IA usa npm, pero decidí usar pnpm por seguridad y mejor manejo de paquetes.
+- **Sin GraphQL ni Prisma:** le pedí a la IA que lo evaluara y no acepté usar ninguno. Prisma necesita un replica set y no puede expresar la operación atómica de los duties. GraphQL no aporta nada a vistas simples que REST + Swagger ya cubren.
+- **Zod en lugar de class-validator:** la IA lo propuso y lo acepté, porque Swagger documenta la API desde el mismo esquema que valida.
+
+## Integridad de los duties
+
+- **Sin Docker Compose:** la IA propuso un docker-compose con MongoDB en replica set para usar transacciones. Lo rechacé: es un MVP y no quiero infraestructura extra.
+- **Sin transacciones:** la IA propuso transacciones, pero al ver que mi MongoDB local es standalone acepté su segunda propuesta. Cada unidad guarda sus horarios ocupados y un duty se reserva con una sola operación atómica condicional. De dos solicitudes simultáneas, solo una entra.
+- **Editar duties:** la IA propuso solo crear y eliminar, porque el brief dice «asignar». Decidí planificar la edición, siempre pasando por la misma regla de no-solapamiento.
+- **Unidades solo crear y listar:** la IA lo propuso y lo acepté. El brief no pide gestionar unidades, pero un duty necesita una.
+
+## Interfaz
+
+- **Construir y luego auditar:** acepté que la IA construya la interfaz en una pasada y la audite (accesibilidad, contraste, responsive) en otra, para que no sea la misma pasada la que la da por buena.
+- **Accesibilidad del mapa:** acepté mostrar los puntos también como lista en texto, reordenarlos con botones ↑/↓ y explicar el motivo de cada conflicto de horario, porque el mapa no se puede usar con lector de pantalla ni con teclado.

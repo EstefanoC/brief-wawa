@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "skills": {
+    "google-maps-platform": {
+      "source": "googlemaps/agent-skills",
+      "commit": "e7538f369afc18acbd9bde2cdcb9b7a7be6d7978",
+      "sourceType": "github",
+      "skillPath": "skills/google-maps-platform/SKILL.md",
+      "computedHash": "cdf60528339bdf722e6ea3595a14de6c98f0231b0a8a040aab42ae07999fb4ea"
+    }
+  }
+}

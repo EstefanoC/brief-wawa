@@ -1,0 +1,38 @@
+# Dependencias (el proyecto usa pnpm: solo se versiona pnpm-lock.yaml)
+node_modules/
+.pnpm-store/
+package-lock.json
+yarn.lock
+
+# Builds (Nest y Vite)
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Tests
+coverage/
+
+# Variables de entorno: aquí van la URI de MongoDB y la API key de Google Maps.
+# Solo se versionan los .env.example.
+.env
+.env.*
+!.env.example
+
+# Vite
+*.local
+.vite/
+
+# Logs
+logs/
+*.log
+pnpm-debug.log*
+
+# Editor y sistema operativo
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Ajustes personales de Claude Code (las skills sí se versionan)
+**/.claude/settings.local.json
