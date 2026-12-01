@@ -134,9 +134,62 @@ code {
   margin: 0 auto;
   padding: 0 var(--space-4);
 }
+/* Header, content, footer: the footer stays at the bottom even on short pages. */
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
 main.container {
+  flex: 1 0 auto;
   padding-top: var(--space-5);
   padding-bottom: var(--space-6);
+}
+
+/* Footer: the brand purple rises out of the page background over --footer-fade (104px). The
+   stops follow a smoothstep curve (3t² − 2t³): it starts and ends gently, so neither the top nor
+   the point where it turns solid shows an edge. oklab mixing avoids muddy grey mid-tones, and the
+   purple is translucent, so it blends with the page behind it.
+   The link row starts at 72px, inside the last part of the fade: where the letters begin (~85px)
+   white text is already 6.5:1, and 7.9:1 once the purple is solid. */
+.footer {
+  --footer-fade: 104px;
+  background: linear-gradient(
+    to bottom in oklab,
+    rgb(108 54 156 / 0) 0,
+    rgb(108 54 156 / 0.061) calc(var(--footer-fade) * 0.15),
+    rgb(108 54 156 / 0.216) calc(var(--footer-fade) * 0.3),
+    rgb(108 54 156 / 0.425) calc(var(--footer-fade) * 0.45),
+    rgb(108 54 156 / 0.648) calc(var(--footer-fade) * 0.6),
+    rgb(108 54 156 / 0.844) calc(var(--footer-fade) * 0.75),
+    rgb(108 54 156 / 0.972) calc(var(--footer-fade) * 0.9),
+    var(--primary) var(--footer-fade)
+  );
+  padding: 72px 0 calc(var(--space-4) + env(safe-area-inset-bottom));
+  color: #fff;
+}
+.footer__inner {
+  display: flex;
+  justify-content: flex-end;
+}
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.footer a:hover {
+  background: rgb(255 255 255 / 0.12);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footer :focus-visible {
+  outline-color: var(--accent); /* 4.7:1 on purple, like the header */
 }
 main:focus {
   outline: none;
@@ -413,6 +466,37 @@ legend {
   font-size: 1.125rem;
   margin-bottom: var(--space-1);
   padding: 0;
+}
+
+/* Route form: the points heading (looks like the old legend) and the map + buttons column. */
+.points__title {
+  font-size: 1.125rem;
+  margin: 0 0 var(--space-1);
+}
+.route-form__aside {
+  display: grid;
+  gap: var(--space-4);
+}
+/* The buttons exist twice; only one is ever displayed (the other is display:none, so it's
+   neither focusable nor announced). Mobile: at the end of the form, after the points. */
+.route-form__actions--desktop {
+  display: none;
+}
+@media (min-width: 900px) {
+  /* Desktop: map and buttons stick together while the list of points grows on the right. */
+  .route-form__aside {
+    position: sticky;
+    top: var(--space-4);
+  }
+  .route-form__aside .map {
+    position: static;
+  }
+  .route-form__actions--desktop {
+    display: block;
+  }
+  .route-form__actions--mobile {
+    display: none;
+  }
 }
 
 .alert {

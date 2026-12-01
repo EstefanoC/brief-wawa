@@ -186,6 +186,21 @@ export function RouteForm() {
     return serverError ? <ErrorBox>{serverError}</ErrorBox> : <Loading what="la ruta" />
   }
 
+  // Rendered in two places and CSS shows one: under the map on desktop (sticky with it), at the
+  // end on mobile. The hidden copy is display:none, so the focus order always matches the layout.
+  let submitLabel = editing ? 'Guardar cambios' : 'Crear ruta'
+  if (saving) submitLabel = 'Guardando…'
+  const actions = (
+    <div className="actions">
+      <button type="submit" className="button button--primary" disabled={saving}>
+        {submitLabel}
+      </button>
+      <Link to={id ? `/routes/${id}` : '/'} className="button">
+        Cancelar
+      </Link>
+    </div>
+  )
+
   return (
     <>
       <p className="breadcrumb">
@@ -234,8 +249,8 @@ export function RouteForm() {
           )}
         </div>
 
-        <fieldset className="points">
-          <legend>Puntos, en orden de recorrido</legend>
+        <div className="points">
+          <h2 className="points__title">Puntos, en orden de recorrido</h2>
           <p className="muted" id="points-help">
             {!mapsEnabled
               ? 'Agrega los puntos y escribe sus coordenadas. Mínimo 2.'
@@ -245,9 +260,13 @@ export function RouteForm() {
           </p>
 
           <div className="split">
-            <RouteMap points={parsed} onMapClick={placeFromMap} label="Mapa para agregar y ubicar puntos" />
+            <div className="route-form__aside">
+              <RouteMap points={parsed} onMapClick={placeFromMap} label="Mapa para agregar y ubicar puntos" />
+              <div className="route-form__actions route-form__actions--desktop">{actions}</div>
+            </div>
 
-            <div>
+            <fieldset aria-describedby="points-help">
+              <legend className="visually-hidden">Puntos, en orden de recorrido</legend>
               {points.length > 0 && (
                 <ol className="point-editor" ref={listRef}>
                   {points.map((point, index) => {
@@ -346,22 +365,15 @@ export function RouteForm() {
               <button type="button" className="button" onClick={() => addPoint()}>
                 Agregar punto
               </button>
-            </div>
+            </fieldset>
           </div>
-        </fieldset>
+        </div>
 
         <p className="visually-hidden" aria-live="polite">
           {announcement}
         </p>
 
-        <div className="actions">
-          <button type="submit" className="button button--primary" disabled={saving}>
-            {saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear ruta'}
-          </button>
-          <Link to={id ? `/routes/${id}` : '/'} className="button">
-            Cancelar
-          </Link>
-        </div>
+        <div className="route-form__actions route-form__actions--mobile">{actions}</div>
       </form>
       <Toast toast={toast} onClose={closeToast} />
     </>

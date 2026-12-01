@@ -34,6 +34,13 @@ export function Layout() {
       <main id="main" className="container" tabIndex={-1}>
         <Outlet />
       </main>
+      <footer className="footer">
+        <div className="container footer__inner">
+          <a href="https://github.com/EstefanoC" target="_blank" rel="noopener noreferrer" translate="no">
+            EstefanoC<span className="visually-hidden"> (perfil de GitHub, abre en otra pestaña)</span>
+          </a>
+        </div>
+      </footer>
     </>
   )
 }

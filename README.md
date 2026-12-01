@@ -17,7 +17,7 @@ Un MVP con un frontend sencillo, con 3 páginas base, una donde muestra las ruta
 
 Un backend que maneja la logica correcta de solapación y posible error de los duties y rutas de cada unidad, tiene un test interno para verificar que todo funciona como lo esperado.
 
-Cada pantalla tiene validación del lado del cliente para verificar que la fecha y hora de la unidad no choque con otra
+Cada pantalla tiene validación del lado del cliente para verificar que la fecha y hora de la unidad no choque con otra ademas de ir de la mano con los colores de la marca y simplificar el UI UX para que cumpla con las tareas básicas
 
 A continuación explicaré que deje afuera y que hubiera hecho con más tiempo:
 
