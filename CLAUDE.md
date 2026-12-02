@@ -44,6 +44,8 @@ TypeScript · NestJS + Mongoose (`backend/`) · React + Vite (`frontend/`) · Mo
 
 Sin transacciones: el MongoDB local no es replica set. Cada `Unit` guarda sus ventanas ocupadas (`busy`). Para reservar una ventana se hace **un único `updateOne` condicional** que agrega la ventana solo si no se solapa con ninguna existente. Editar un duty pasa por la misma reserva (ignorando la ventana del propio duty) y solo confirma si el duty conserva la ventana que tenía al empezar (`windowId`). No reemplazar esto por "leer, comprobar y luego escribir": eso deja una ventana entre la lectura y la escritura en la que dos solicitudes simultáneas pasan las dos.
 
+Segunda barrera, independiente: índice único `{ start, unit }` en duties (`unique_unit_start`). Dos duties de una unidad que empiezan a la misma hora siempre se solapan, así que MongoDB bloquea el duplicado exacto aunque la reserva fallara; responde 409 `DUTY_OVERLAP`. La regla completa está cubierta por `backend/test/duties.e2e-spec.ts`: casos límite, dos instancias del servidor, estrés aleatorio con invariantes y pruebas validadas rompiendo la lógica a propósito.
+
 Otras dos reglas del mismo tipo, verificadas con pruebas de concurrencia:
 
 - **Editar una ruta** envía la `version` que el cliente cargó. El `PUT` es un único `findOneAndUpdate` condicionado a esa versión, que además la incrementa. Si otra persona guardó antes, responde 409 `ROUTE_CHANGED` en lugar de pisar sus cambios.

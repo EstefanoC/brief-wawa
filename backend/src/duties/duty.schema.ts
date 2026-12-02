@@ -34,3 +34,11 @@ export const DutySchema = SchemaFactory.createForClass(Duty);
 DutySchema.index({ route: 1, start: 1 });
 // Listing a unit's duties.
 DutySchema.index({ unit: 1, start: 1 });
+// Second, independent guard for the overlap rule, enforced by MongoDB itself: two duties of a unit
+// starting at the same instant always overlap, so this never refuses a valid duty but stops an
+// exact duplicate even if the busy-window reservation were bypassed. Keys in the other order so it
+// doesn't clash with the (non-unique) listing index above on existing databases.
+DutySchema.index(
+  { start: 1, unit: 1 },
+  { unique: true, name: 'unique_unit_start' },
+);

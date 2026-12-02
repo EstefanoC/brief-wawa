@@ -15,6 +15,18 @@ export class DuplicateKeyFilter extends BaseExceptionFilter {
       return super.catch(error, host);
     }
     const fields = Object.keys(error.keyValue ?? {});
+    // The duties' second overlap guard (unique unit + start): same answer as an overlap.
+    if (fields.includes('unit') && fields.includes('start')) {
+      return super.catch(
+        new ConflictException({
+          statusCode: 409,
+          error: 'Conflict',
+          errorCode: 'DUTY_OVERLAP',
+          message: 'La unidad ya tiene un duty que empieza a esa misma hora',
+        }),
+        host,
+      );
+    }
     super.catch(
       new ConflictException(
         `Ya existe un registro con ese ${fields.join(', ') || 'valor'}`,

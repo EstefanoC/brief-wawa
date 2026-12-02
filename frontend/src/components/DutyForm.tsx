@@ -151,10 +151,13 @@ export function DutyForm({ formRef, routeId, units, duty, onCancel, onSaved, onC
         <div className="alert alert--error" role="alert">
           <p>{error.message}.</p>
           {error.conflict && (
-            <p>
-              Horario ocupado: <strong>{formatWindow(error.conflict.start, error.conflict.end)}</strong>. Elige otro
-              horario u otra unidad.
-            </p>
+            <>
+              {/* Its own line: the time already ends in "p. m.", so a sentence period would double it. */}
+              <p>
+                Horario ocupado: <strong>{formatWindow(error.conflict.start, error.conflict.end)}</strong>
+              </p>
+              <p>Elige otro horario u otra unidad.</p>
+            </>
           )}
         </div>
       )}

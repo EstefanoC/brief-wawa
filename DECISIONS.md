@@ -20,6 +20,7 @@ Decisiones importantes del proyecto: qué propuso o hizo la IA (Claude Code), qu
 
 - **Sin Docker Compose:** la IA propuso un docker-compose con MongoDB en replica set para usar transacciones. Lo rechacé: es un MVP y no quiero infraestructura extra.
 - **Sin transacciones:** la IA propuso transacciones, pero al ver que mi MongoDB local es standalone acepté su segunda propuesta. Cada unidad guarda sus horarios ocupados y un duty se reserva con una sola operación atómica condicional. De dos solicitudes simultáneas, solo una entra.
+- **Regla de solapamiento probada a fondo:** pedí verificarla bajo concurrencia real, no solo en el camino feliz. Las pruebas (casos límite, dos servidores a la vez y estrés aleatorio), validadas rompiendo la lógica a propósito, confirmaron la reserva atómica. Además agregué un índice único en MongoDB como segunda barrera contra duties duplicados.
 - **Editar duties:** la IA propuso solo crear y eliminar, porque el brief dice «asignar». Decidí planificar la edición, siempre pasando por la misma regla de no-solapamiento.
 - **Unidades solo crear y listar:** la IA lo propuso y lo acepté. El brief no pide gestionar unidades, pero un duty necesita una.
 

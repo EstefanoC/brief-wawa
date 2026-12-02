@@ -19,7 +19,12 @@ export type TestApp = {
 
 // Boots the real AppModule against its own throwaway database on the local MongoDB.
 // One database per test file: Vitest runs files in parallel.
-export async function createTestApp(database: string): Promise<TestApp> {
+// `fresh: false` boots another instance on the same database without wiping it: a second server
+// with its own connection pool, to test the rules across instances.
+export async function createTestApp(
+  database: string,
+  { fresh = true }: { fresh?: boolean } = {},
+): Promise<TestApp> {
   // Read when AppModule's ConfigModule loads, so set it before importing the module.
   process.env.MONGODB_URI = `mongodb://localhost:27017/${database}`;
   const { AppModule } = await import('@/app.module.js');
@@ -34,18 +39,20 @@ export async function createTestApp(database: string): Promise<TestApp> {
   await app.init();
 
   const db = app.get<Connection>(getConnectionToken());
-  await db.dropDatabase();
-  // Recreate the indexes the app relies on (e.g. the unique unit code).
-  await Promise.all(
-    Object.values(db.models).map((model) => model.syncIndexes()),
-  );
+  if (fresh) {
+    await db.dropDatabase();
+    // Recreate the indexes the app relies on (e.g. the unique unit code).
+    await Promise.all(
+      Object.values(db.models).map((model) => model.syncIndexes()),
+    );
+  }
 
   return {
     app,
     http: app.getHttpServer(),
     db,
     close: async () => {
-      await db.dropDatabase();
+      if (fresh) await db.dropDatabase();
       await app.close();
     },
   };

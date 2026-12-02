@@ -56,6 +56,13 @@ export function DutiesSection({ route, duties, units, reload }: Readonly<Props>)
     setStatus(message)
   }
 
+  // On a 409 the clashing duty may have just been created elsewhere (another tab or person):
+  // reload so it shows up in the table and can be highlighted. The form keeps what was typed.
+  function conflicted(found: DutyConflict | null) {
+    setConflict(found)
+    if (found) void reload().catch(() => {})
+  }
+
   // Conflict wins over "editing" when both apply to the same row.
   function rowClass(duty: Duty): string | undefined {
     if (conflict?.dutyId === duty.id) return 'is-conflict'
@@ -75,7 +82,7 @@ export function DutiesSection({ route, duties, units, reload }: Readonly<Props>)
         duty={editing}
         onCancel={stopEditing}
         onSaved={saved}
-        onConflict={setConflict}
+        onConflict={conflicted}
       />
 
       <p className="visually-hidden" role="status">

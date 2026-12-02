@@ -32,5 +32,5 @@
   },
   "include": ["src"],
   // Tests run in Node (they read files from disk): they're checked by tsconfig.test.json.
-  "exclude": ["src/**/*.spec.ts"]
+  "exclude": ["src/**/*.spec.ts", "src/**/*.spec.tsx"]
 }
